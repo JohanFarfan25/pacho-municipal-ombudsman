@@ -67,6 +67,11 @@ return [
 
     'timezone' => 'UTC',
 
+    // Zona horaria institucional (Colombia) para las reglas de negocio que
+    // dependen del "día" o "año" local: vigencia de notificaciones y año del
+    // consecutivo de radicado. El almacenamiento sigue en UTC ('timezone').
+    'local_timezone' => env('APP_LOCAL_TIMEZONE', 'America/Bogota'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
