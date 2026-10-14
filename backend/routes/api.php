@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +32,14 @@ Route::middleware('auth:sanctum')->group(function () {
         // Gestión de Usuarios (Exclusivo Administrador / users.manage)
         Route::middleware('permission:users.manage')->group(function () {
             Route::apiResource('users', UserController::class);
+        });
+        // Gestión de Roles y Permisos
+        Route::middleware('permission:roles.manage')->group(function () {
+            Route::get('/roles', [RoleController::class, 'index']);
+            Route::get('/roles/permissions', [RoleController::class, 'permissions']);
+            Route::post('/roles', [RoleController::class, 'store']);
+            Route::put('/roles/{role}', [RoleController::class, 'update']);
+            Route::delete('/roles/{role}', [RoleController::class, 'destroy']);
         });
     });
 });
