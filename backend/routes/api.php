@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\UserController;
@@ -40,6 +41,10 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/roles', [RoleController::class, 'store']);
             Route::put('/roles/{role}', [RoleController::class, 'update']);
             Route::delete('/roles/{role}', [RoleController::class, 'destroy']);
+        });
+        // Consulta de Auditoría
+        Route::middleware('permission:audit.view')->group(function () {
+            Route::get('/audit-logs', [AuditLogController::class, 'index']);
         });
     });
 });
