@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -16,12 +17,20 @@ Route::prefix('auth')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 });
 
-// 3. Rutas protegidas mediante token Bearer (Sanctum)
+// 2. Rutas protegidas mediante token Bearer (Sanctum)
 Route::middleware('auth:sanctum')->group(function () {
     // Autenticación y perfil
     Route::prefix('auth')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/me', [AuthController::class, 'me']);
         Route::put('/password', [AuthController::class, 'updatePassword']);
+    });
+
+    // Módulo Administrativo y CMS (RBAC)
+    Route::prefix('admin')->group(function () {
+        // Gestión de Usuarios (Exclusivo Administrador / users.manage)
+        Route::middleware('permission:users.manage')->group(function () {
+            Route::apiResource('users', UserController::class);
+        });
     });
 });
