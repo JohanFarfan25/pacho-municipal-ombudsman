@@ -14,18 +14,37 @@ return new class extends Migration
      */
     private const PERMISSIONS = [
         // Usuarios y Roles (exclusivo Administrador)
-        'users.manage', 'users.view', 'users.create', 'users.edit', 'users.delete', 'roles.manage',
+        'users.manage',
+        'users.view',
+        'users.create',
+        'users.edit',
+        'users.delete',
+        'roles.manage',
         // Páginas y Contenidos
-        'pages.view', 'pages.create', 'pages.edit', 'pages.publish', 'pages.archive',
+        'pages.view',
+        'pages.create',
+        'pages.edit',
+        'pages.publish',
+        'pages.archive',
         // Secciones, Medios y Documentos
-        'sections.manage', 'media.view', 'media.upload', 'media.delete',
-        'documents.view', 'documents.upload', 'documents.delete',
+        'sections.manage',
+        'media.view',
+        'media.upload',
+        'media.delete',
+        'documents.view',
+        'documents.upload',
+        'documents.delete',
         // Menús, categorías, notificaciones y logos del pie de página
-        'menus.manage', 'categories.manage', 'notifications.manage', 'footer_logos.manage',
+        'menus.manage',
+        'categories.manage',
+        'notifications.manage',
+        'footer_logos.manage',
         // PQRSD
-        'pqrsd.view', 'pqrsd.update_status',
+        'pqrsd.view',
+        'pqrsd.update_status',
         // Configuración y Auditoría
-        'settings.manage', 'audit.view',
+        'settings.manage',
+        'audit.view',
     ];
 
     /**
@@ -33,11 +52,24 @@ return new class extends Migration
      * El Administrador recibe todos los permisos.
      */
     private const EDITOR_PERMISSIONS = [
-        'pages.view', 'pages.create', 'pages.edit', 'pages.publish', 'pages.archive',
-        'sections.manage', 'media.view', 'media.upload', 'media.delete',
-        'documents.view', 'documents.upload', 'documents.delete',
-        'menus.manage', 'categories.manage', 'notifications.manage', 'footer_logos.manage',
-        'pqrsd.view', 'pqrsd.update_status',
+        'pages.view',
+        'pages.create',
+        'pages.edit',
+        'pages.publish',
+        'pages.archive',
+        'sections.manage',
+        'media.view',
+        'media.upload',
+        'media.delete',
+        'documents.view',
+        'documents.upload',
+        'documents.delete',
+        'menus.manage',
+        'categories.manage',
+        'notifications.manage',
+        'footer_logos.manage',
+        'pqrsd.view',
+        'pqrsd.update_status',
     ];
 
     /**
@@ -45,6 +77,16 @@ return new class extends Migration
      */
     public function up(): void
     {
+
+        $adminPassword = trim((string) env('SEED_ADMIN_PASSWORD'));
+
+        if ($adminPassword === '') {
+            throw new \RuntimeException(
+                'Migración cancelada: la variable SEED_ADMIN_PASSWORD no está definida o está vacía. '
+                    . 'Debes configurarla en el archivo .env con una contraseña segura antes de ejecutar las migraciones.'
+            );
+        }
+
         $teams = config('permission.teams');
         $tableNames = config('permission.table_names');
         $columnNames = config('permission.column_names');
@@ -100,11 +142,15 @@ return new class extends Migration
                 $table->unsignedBigInteger($columnNames['team_foreign_key']);
                 $table->index($columnNames['team_foreign_key'], 'model_has_permissions_team_foreign_key_index');
 
-                $table->primary([$columnNames['team_foreign_key'], $pivotPermission, $columnNames['model_morph_key'], 'model_type'],
-                    'model_has_permissions_permission_model_type_primary');
+                $table->primary(
+                    [$columnNames['team_foreign_key'], $pivotPermission, $columnNames['model_morph_key'], 'model_type'],
+                    'model_has_permissions_permission_model_type_primary'
+                );
             } else {
-                $table->primary([$pivotPermission, $columnNames['model_morph_key'], 'model_type'],
-                    'model_has_permissions_permission_model_type_primary');
+                $table->primary(
+                    [$pivotPermission, $columnNames['model_morph_key'], 'model_type'],
+                    'model_has_permissions_permission_model_type_primary'
+                );
             }
         });
 
@@ -123,11 +169,15 @@ return new class extends Migration
                 $table->unsignedBigInteger($columnNames['team_foreign_key']);
                 $table->index($columnNames['team_foreign_key'], 'model_has_roles_team_foreign_key_index');
 
-                $table->primary([$columnNames['team_foreign_key'], $pivotRole, $columnNames['model_morph_key'], 'model_type'],
-                    'model_has_roles_role_model_type_primary');
+                $table->primary(
+                    [$columnNames['team_foreign_key'], $pivotRole, $columnNames['model_morph_key'], 'model_type'],
+                    'model_has_roles_role_model_type_primary'
+                );
             } else {
-                $table->primary([$pivotRole, $columnNames['model_morph_key'], 'model_type'],
-                    'model_has_roles_role_model_type_primary');
+                $table->primary(
+                    [$pivotRole, $columnNames['model_morph_key'], 'model_type'],
+                    'model_has_roles_role_model_type_primary'
+                );
             }
         });
 
@@ -167,7 +217,7 @@ return new class extends Migration
         $guard = 'web';
 
         DB::table($tableNames['permissions'])->insert(array_map(
-            fn (string $name) => ['name' => $name, 'guard_name' => $guard, 'created_at' => $now, 'updated_at' => $now],
+            fn(string $name) => ['name' => $name, 'guard_name' => $guard, 'created_at' => $now, 'updated_at' => $now],
             self::PERMISSIONS
         ));
         $permissionIds = DB::table($tableNames['permissions'])->pluck('id', 'name');
@@ -187,7 +237,7 @@ return new class extends Migration
         $adminId = DB::table('users')->insertGetId([
             'name' => 'Administrador Personería Pacho',
             'email' => 'admin@personeria-pacho.gov.co',
-            'password' => Hash::make(env('SEED_ADMIN_PASSWORD') ?: '<CONTRASENA_INICIAL_ADMIN>'),
+            'password' => Hash::make(env('SEED_ADMIN_PASSWORD')),
             'is_active' => true,
             'email_verified_at' => $now,
             'created_at' => $now,
