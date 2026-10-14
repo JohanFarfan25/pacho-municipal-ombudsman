@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\InstitutionalSettingController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
@@ -14,12 +15,17 @@ use Illuminate\Support\Facades\Route;
 | y control de acceso basado en roles y permisos (RBAC).
 */
 
-// 1. Rutas públicas de autenticación
+// Rutas públicas de autenticación
 Route::prefix('auth')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 });
 
-// 2. Rutas protegidas mediante token Bearer (Sanctum)
+//Configuración institucional pública para el portal
+Route::prefix('public')->group(function () {
+    Route::get('/settings', [InstitutionalSettingController::class, 'publicIndex']);
+});
+
+//Rutas protegidas mediante token Bearer (Sanctum)
 Route::middleware('auth:sanctum')->group(function () {
     // Autenticación y perfil
     Route::prefix('auth')->group(function () {
@@ -45,6 +51,13 @@ Route::middleware('auth:sanctum')->group(function () {
         // Consulta de Auditoría
         Route::middleware('permission:audit.view')->group(function () {
             Route::get('/audit-logs', [AuditLogController::class, 'index']);
+        });
+
+        // Configuración institucional: datos de la entidad, contacto y redes
+        // sociales que el portal muestra en el pie de página
+        Route::middleware('permission:settings.manage')->group(function () {
+            Route::get('/settings', [InstitutionalSettingController::class, 'index']);
+            Route::put('/settings', [InstitutionalSettingController::class, 'update']);
         });
     });
 });
