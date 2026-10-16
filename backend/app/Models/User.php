@@ -51,6 +51,21 @@ class User extends Authenticatable
         ];
     }
 
+    public function pages()
+    {
+        return $this->hasMany(Page::class, 'created_by');
+    }
+
+    public function documents()
+    {
+        return $this->hasMany(Document::class, 'uploaded_by');
+    }
+
+    public function media()
+    {
+        return $this->hasMany(Media::class, 'uploaded_by');
+    }
+
     public function auditLogs()
     {
         return $this->hasMany(AuditLog::class, 'user_id');
