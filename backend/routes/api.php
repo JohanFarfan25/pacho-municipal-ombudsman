@@ -3,7 +3,9 @@
 use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\InstitutionalSettingController;
+use App\Http\Controllers\Api\PageController;
 use App\Http\Controllers\Api\RoleController;
+use App\Http\Controllers\Api\SectionController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,17 +17,18 @@ use Illuminate\Support\Facades\Route;
 | y control de acceso basado en roles y permisos (RBAC).
 */
 
-// Rutas públicas de autenticación
+// 1. Rutas públicas de autenticación
 Route::prefix('auth')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 });
 
-//Configuración institucional pública para el portal
+// 2. Rutas públicas de consulta ciudadana y trámites (Portal Web Institucional)
 Route::prefix('public')->group(function () {
+    Route::get('/pages/{slug}', [PageController::class, 'showPublic']);
     Route::get('/settings', [InstitutionalSettingController::class, 'publicIndex']);
 });
 
-//Rutas protegidas mediante token Bearer (Sanctum)
+// 3. Rutas protegidas mediante token Bearer (Sanctum)
 Route::middleware('auth:sanctum')->group(function () {
     // Autenticación y perfil
     Route::prefix('auth')->group(function () {
@@ -40,17 +43,39 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::middleware('permission:users.manage')->group(function () {
             Route::apiResource('users', UserController::class);
         });
+
         // Gestión de Roles y Permisos
         Route::middleware('permission:roles.manage')->group(function () {
             Route::get('/roles', [RoleController::class, 'index']);
-            Route::get('/roles/permissions', [RoleController::class, 'permissions']);
             Route::post('/roles', [RoleController::class, 'store']);
             Route::put('/roles/{role}', [RoleController::class, 'update']);
             Route::delete('/roles/{role}', [RoleController::class, 'destroy']);
+            Route::get('/permissions', [RoleController::class, 'permissions']);
         });
-        // Consulta de Auditoría
+
+        // Consulta de Auditoría (Anexo 3 Res. 1519)
         Route::middleware('permission:audit.view')->group(function () {
             Route::get('/audit-logs', [AuditLogController::class, 'index']);
+        });
+
+        // CMS: Gestión de Páginas Institucionales
+        Route::get('/pages', [PageController::class, 'index'])->middleware('permission:pages.view');
+        Route::post('/pages', [PageController::class, 'store'])->middleware('permission:pages.create');
+        Route::get('/pages/{page}', [PageController::class, 'show'])->middleware('permission:pages.view');
+        Route::put('/pages/{page}', [PageController::class, 'update'])->middleware('permission:pages.edit');
+        Route::patch('/pages/{page}/status', [PageController::class, 'updateStatus'])->middleware('permission:pages.publish');
+        Route::delete('/pages/{page}', [PageController::class, 'destroy'])->middleware('permission:pages.archive');
+
+        // CMS: Constructor Acotado de Secciones y Contenidos Estructurados
+        Route::middleware('permission:sections.manage')->group(function () {
+            Route::post('/pages/{page}/sections', [SectionController::class, 'store']);
+            Route::put('/sections/{section}', [SectionController::class, 'update']);
+            Route::post('/pages/{page}/sections/reorder', [SectionController::class, 'reorder']);
+            Route::delete('/sections/{section}', [SectionController::class, 'destroy']);
+
+            Route::post('/sections/{section}/contents', [SectionController::class, 'storeContent']);
+            Route::put('/section-contents/{content}', [SectionController::class, 'updateContent']);
+            Route::delete('/section-contents/{content}', [SectionController::class, 'destroyContent']);
         });
 
         // Configuración institucional: datos de la entidad, contacto y redes
