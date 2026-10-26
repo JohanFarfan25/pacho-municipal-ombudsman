@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\InstitutionalSettingController;
+use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\PageController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\SectionController;
@@ -77,6 +78,13 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::put('/section-contents/{content}', [SectionController::class, 'updateContent']);
             Route::delete('/section-contents/{content}', [SectionController::class, 'destroyContent']);
         });
+
+        // CMS: Gestión de Medios Visuales Accesibles
+        Route::get('/media', [MediaController::class, 'index'])->middleware('permission:media.view');
+        Route::post('/media', [MediaController::class, 'store'])->middleware('permission:media.upload');
+        Route::put('/media/{medium}', [MediaController::class, 'update'])->middleware('permission:media.upload');
+        Route::delete('/media/{medium}', [MediaController::class, 'destroy'])->middleware('permission:media.delete');
+
 
         // Configuración institucional: datos de la entidad, contacto y redes
         // sociales que el portal muestra en el pie de página
