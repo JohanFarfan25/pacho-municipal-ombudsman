@@ -2,10 +2,13 @@
 
 use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DocumentController;
 use App\Http\Controllers\Api\InstitutionalSettingController;
 use App\Http\Controllers\Api\MediaController;
+use App\Http\Controllers\Api\MenuController;
 use App\Http\Controllers\Api\PageController;
 use App\Http\Controllers\Api\RoleController;
+use App\Http\Controllers\Api\SearchController;
 use App\Http\Controllers\Api\SectionController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
@@ -26,7 +29,10 @@ Route::prefix('auth')->group(function () {
 // 2. Rutas públicas de consulta ciudadana y trámites (Portal Web Institucional)
 Route::prefix('public')->group(function () {
     Route::get('/pages/{slug}', [PageController::class, 'showPublic']);
+    Route::get('/documents', [DocumentController::class, 'indexPublic']);
+    Route::get('/menus/{code}', [MenuController::class, 'showPublic']);
     Route::get('/settings', [InstitutionalSettingController::class, 'publicIndex']);
+    Route::get('/search', [SearchController::class, 'search'])->middleware('throttle:60,1');
 });
 
 // 3. Rutas protegidas mediante token Bearer (Sanctum)
@@ -85,12 +91,31 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/media/{medium}', [MediaController::class, 'update'])->middleware('permission:media.upload');
         Route::delete('/media/{medium}', [MediaController::class, 'destroy'])->middleware('permission:media.delete');
 
+        // CMS: Gestión de Documentos Institucionales y Normativos
+        Route::get('/documents', [DocumentController::class, 'index'])->middleware('permission:documents.view');
+        Route::post('/documents', [DocumentController::class, 'store'])->middleware('permission:documents.upload');
+        Route::get('/documents/{document}', [DocumentController::class, 'show'])->middleware('permission:documents.view');
+        Route::put('/documents/{document}', [DocumentController::class, 'update'])->middleware('permission:documents.upload');
+        Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->middleware('permission:documents.delete');
 
         // Configuración institucional: datos de la entidad, contacto y redes
         // sociales que el portal muestra en el pie de página
         Route::middleware('permission:settings.manage')->group(function () {
             Route::get('/settings', [InstitutionalSettingController::class, 'index']);
             Route::put('/settings', [InstitutionalSettingController::class, 'update']);
+        });
+
+        // CMS: Gestión de Menús Jerárquicos
+        Route::middleware('permission:menus.manage')->group(function () {
+            Route::get('/menus', [MenuController::class, 'index']);
+            Route::post('/menus', [MenuController::class, 'store']);
+            Route::get('/menus/{menu}', [MenuController::class, 'show']);
+            Route::put('/menus/{menu}', [MenuController::class, 'update']);
+            Route::delete('/menus/{menu}', [MenuController::class, 'destroy']);
+            Route::post('/menus/{menu}/items', [MenuController::class, 'storeItem']);
+            Route::put('/menu-items/{item}', [MenuController::class, 'updateItem']);
+            Route::delete('/menu-items/{item}', [MenuController::class, 'destroyItem']);
+            Route::post('/menus/{menu}/reorder', [MenuController::class, 'reorderItems']);
         });
     });
 });
