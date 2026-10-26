@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\MenuController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PageController;
+use App\Http\Controllers\Api\PqrsdController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\SearchController;
 use App\Http\Controllers\Api\SectionController;
@@ -38,6 +39,11 @@ Route::prefix('public')->group(function () {
     Route::get('/footer-logos', [FooterLogoController::class, 'publicIndex']);
     Route::get('/settings', [InstitutionalSettingController::class, 'publicIndex']);
     Route::get('/search', [SearchController::class, 'search'])->middleware('throttle:60,1');
+
+    // Radicación y Consulta de PQRSD Ciudadana: con límite de peticiones por
+    // IP contra spam de radicados (y adjuntos) y enumeración de consultas.
+    Route::post('/pqrsd', [PqrsdController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('/pqrsd/query', [PqrsdController::class, 'query'])->middleware('throttle:20,1');
 });
 
 // 3. Rutas protegidas mediante token Bearer (Sanctum)
@@ -148,5 +154,12 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::delete('/menu-items/{item}', [MenuController::class, 'destroyItem']);
             Route::post('/menus/{menu}/reorder', [MenuController::class, 'reorderItems']);
         });
+
+        // Módulo de PQRSD y Trazabilidad de Trámites
+        Route::get('/pqrsd', [PqrsdController::class, 'index'])->middleware('permission:pqrsd.view');
+        Route::get('/pqrsd/{pqrsd}', [PqrsdController::class, 'show'])->middleware('permission:pqrsd.view');
+        Route::get('/pqrsd/{pqrsd}/attachment', [PqrsdController::class, 'attachment'])->middleware('permission:pqrsd.view');
+        Route::patch('/pqrsd/{pqrsd}/status', [PqrsdController::class, 'updateStatus'])->middleware('permission:pqrsd.update_status');
+        Route::delete('/pqrsd/{pqrsd}', [PqrsdController::class, 'destroy'])->middleware('permission:pqrsd.update_status');
     });
 });
