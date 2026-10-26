@@ -2,10 +2,13 @@
 
 use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\DocumentController;
+use App\Http\Controllers\Api\FooterLogoController;
 use App\Http\Controllers\Api\InstitutionalSettingController;
 use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\MenuController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PageController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\SearchController;
@@ -31,6 +34,8 @@ Route::prefix('public')->group(function () {
     Route::get('/pages/{slug}', [PageController::class, 'showPublic']);
     Route::get('/documents', [DocumentController::class, 'indexPublic']);
     Route::get('/menus/{code}', [MenuController::class, 'showPublic']);
+    Route::get('/notifications/active', [NotificationController::class, 'active']);
+    Route::get('/footer-logos', [FooterLogoController::class, 'publicIndex']);
     Route::get('/settings', [InstitutionalSettingController::class, 'publicIndex']);
     Route::get('/search', [SearchController::class, 'search'])->middleware('throttle:60,1');
 });
@@ -97,6 +102,32 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/documents/{document}', [DocumentController::class, 'show'])->middleware('permission:documents.view');
         Route::put('/documents/{document}', [DocumentController::class, 'update'])->middleware('permission:documents.upload');
         Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->middleware('permission:documents.delete');
+
+        // CMS: Categorías de Contenido (ej. clasificación de noticias)
+        Route::middleware('permission:categories.manage')->group(function () {
+            Route::get('/categories', [CategoryController::class, 'index']);
+            Route::post('/categories', [CategoryController::class, 'store']);
+            Route::put('/categories/{category}', [CategoryController::class, 'update']);
+            Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
+        });
+
+        // Notificaciones: avisos modales configurables para el portal público
+        Route::middleware('permission:notifications.manage')->group(function () {
+            Route::get('/notifications', [NotificationController::class, 'index']);
+            Route::post('/notifications', [NotificationController::class, 'store']);
+            Route::put('/notifications/{notification}', [NotificationController::class, 'update']);
+            Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy']);
+        });
+
+        // Módulo global de logos/iconos enlazados, pintado antes del Footer en
+        // todo el portal público (se configura una sola vez, no por página)
+        Route::middleware('permission:footer_logos.manage')->group(function () {
+            Route::get('/footer-logos', [FooterLogoController::class, 'index']);
+            Route::post('/footer-logos', [FooterLogoController::class, 'store']);
+            Route::put('/footer-logos/{footerLogo}', [FooterLogoController::class, 'update']);
+            Route::post('/footer-logos/reorder', [FooterLogoController::class, 'reorder']);
+            Route::delete('/footer-logos/{footerLogo}', [FooterLogoController::class, 'destroy']);
+        });
 
         // Configuración institucional: datos de la entidad, contacto y redes
         // sociales que el portal muestra en el pie de página
