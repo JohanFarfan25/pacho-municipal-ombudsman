@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+@theme {
+  /* Paleta oficial — Manual de Identidad Visual, Resolución 017 de 2024 */
+  --color-pacho-green: #078930;
+  --color-pacho-green-dark: #05601f;
+  --color-pacho-blue: #0f47af;
+  --color-pacho-blue-dark: #0b3785;
+  --color-pacho-navy: #2b2f43;
+  --color-pacho-navy-dark: #1c1f2e;
+  --color-pacho-orange: #ff6600;
+  --color-pacho-orange-dark: #cc5200;
+  /* Papel institucional: fondo cálido que evoca el registro/expediente oficial,
+     en lugar del gris frío genérico de plantilla */
+  --color-paper: #faf8f3;
+  --color-paper-alt: #f2efe6;
+  --color-ink: #23273a;
+
+  --font-display: 'Oswald', 'Arial Narrow', sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
+@layer base {
+  :root {
+    --font-base-size: 16px;
+  }
+
+  html {
+    font-size: var(--font-base-size);
+    scroll-behavior: smooth;
+    /* El bloque superior (GOV.CO + encabezado + navbar) es sticky: los saltos a
+       anclas (#main-content, etc.) no deben quedar tapados por él. */
+    scroll-padding-top: 11rem;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-paper);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  a,
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  h1, h2, h3,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0.005em;
+  }
+
+  /* Clases de modo de alto contraste para WCAG 2.1 AA */
+  body.high-contrast {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+  }
+
+  body.high-contrast a {
+    color: #ffff00 !important;
+    text-decoration: underline !important;
+  }
+
+  body.high-contrast button {
+    border: 2px solid #ffffff !important;
+    background-color: #000000 !important;
+    color: #ffffff !important;
+  }
+
+  /* Foco visible estricto para navegación por teclado */
+  :focus-visible {
+    outline: 3px solid var(--color-pacho-blue);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+
+  /* Ficha de registro: tarjeta plana con franja lateral de color, sin sombra
+     decorativa — evoca un folio de expediente institucional. */
+  .record-card {
+    background-color: white;
+    border: 1px solid #e7e2d6;
+    border-radius: 0.5rem;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .record-card:hover {
+    background-color: var(--color-paper);
+  }
+
+  /* Cuerpo HTML de las secciones de texto del CMS: el preflight de Tailwind
+     quita estilos a títulos, listas y enlaces, y aquí se recuperan. */
+  .cms-content>*+* {
+    margin-top: 0.75rem;
+  }
+
+  .cms-content h3 {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-pacho-navy);
+    margin-top: 1.25rem;
+  }
+
+  .cms-content ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+
+  .cms-content li+li {
+    margin-top: 0.25rem;
+  }
+
+  .cms-content a {
+    color: var(--color-pacho-blue);
+    font-weight: 500;
+  }
+
+  .cms-content a:hover {
+    text-decoration: underline;
+  }
+
+  /* Árbol del mapa del sitio: líneas conectoras estilo directorio de archivos,
+     para que la jerarquía de secciones se lea de un vistazo en lugar de
+     perderse entre tarjetas sueltas. */
+  .sitemap-tree,
+  .sitemap-tree ul {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1.75rem;
+    position: relative;
+  }
+
+  .sitemap-tree li {
+    position: relative;
+    padding: 0.5rem 0 0.5rem 1.75rem;
+  }
+
+  .sitemap-tree li::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    border-left: 1.5px solid rgba(43, 47, 67, 0.18);
+  }
+
+  .sitemap-tree li::after {
+    content: '';
+    position: absolute;
+    top: 1.25rem;
+    left: 0;
+    width: 1.25rem;
+    border-top: 1.5px solid rgba(43, 47, 67, 0.18);
+  }
+
+  .sitemap-tree li:last-child::before {
+    height: 1.25rem;
+    bottom: auto;
+  }
+
+  .sitemap-link {
+    color: var(--color-pacho-blue);
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 150ms ease;
+  }
+
+  .sitemap-link:hover {
+    color: var(--color-pacho-orange);
+    text-decoration: underline;
+  }
+
+  .sitemap-root-link {
+    color: var(--color-pacho-blue);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    text-decoration: none;
+  }
+
+  .sitemap-root-link:hover {
+    color: var(--color-pacho-orange);
+    text-decoration: underline;
+  }
+}
