@@ -123,6 +123,12 @@ class PageController extends Controller
     public function update(UpdatePageRequest $request, Page $page): JsonResponse
     {
         $data = $request->validated();
+
+        if (isset($data['status']) && $data['status'] !== $page->status && ! $request->user()->can('pages.publish')) {
+            return response()->json([
+                'message' => 'No tiene permiso para cambiar el estado de la página.',
+            ], 403);
+        }
         unset($data['status']);
 
         $oldValues = $page->only(array_keys($data));
