@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DocumentController;
 use App\Http\Controllers\Api\FooterLogoController;
 use App\Http\Controllers\Api\InstitutionalSettingController;
@@ -57,6 +58,11 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Módulo Administrativo y CMS (RBAC)
     Route::prefix('admin')->group(function () {
+        // Estadísticas del dashboard: cualquier usuario autenticado activo
+        // puede consultarlo, cada dominio se filtra por permiso dentro del
+        // propio controlador (igual que los accesos rápidos del dashboard).
+        Route::get('/dashboard/stats', [DashboardController::class, 'stats']);
+
         // Gestión de Usuarios (Exclusivo Administrador / users.manage)
         Route::middleware('permission:users.manage')->group(function () {
             Route::apiResource('users', UserController::class);
