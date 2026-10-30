@@ -10,6 +10,7 @@ import {
   Copy,
   Check,
 } from 'lucide-react';
+import type { ApiError } from '../../utils/apiError';
 
 
 interface ReceiptData {
@@ -139,7 +140,8 @@ export const PqrsdFilingPage: React.FC = () => {
         setReceipt(response.data.constancia);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiError;
       const status = err.response?.status;
       const data = err.response?.data;
       if (status === 429) {
@@ -377,11 +379,11 @@ export const PqrsdFilingPage: React.FC = () => {
             Identificación del solicitante <span className="text-red-600">*</span>
           </legend>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {[
+            {([
               { id: 'natural', label: 'Persona Natural', desc: 'Ciudadano particular con cédula' },
               { id: 'juridica', label: 'Persona Jurídica', desc: 'Empresa, entidad u ONG con NIT' },
               { id: 'anonimo', label: 'Anónimo', desc: 'Sin revelar identidad personal' },
-            ].map((type) => (
+            ] as const).map((type) => (
               <label
                 key={type.id}
                 className={`p-4 rounded-md border cursor-pointer transition-all flex flex-col justify-between ${
@@ -396,7 +398,7 @@ export const PqrsdFilingPage: React.FC = () => {
                     name="applicant_type"
                     value={type.id}
                     checked={applicantType === type.id}
-                    onChange={() => setApplicantType(type.id as any)}
+                    onChange={() => setApplicantType(type.id)}
                     className="accent-pacho-green h-4 w-4"
                   />
                   <span className="font-bold text-xs sm:text-sm text-pacho-navy">

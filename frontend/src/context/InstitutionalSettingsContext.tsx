@@ -229,6 +229,7 @@ export const InstitutionalSettingsProvider: React.FC<{ children: React.ReactNode
      * efecto por cambios de identidad de la función.
      */
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- carga de datos desde la API
         refresh();
     }, [refresh]);
 

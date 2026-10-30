@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { apiClient } from '../../api/client';
-import { SectionRenderer } from '../../components/sections/SectionRenderer';
+import { SectionRenderer, type SectionData } from '../../components/sections/SectionRenderer';
 import { DocumentsSection } from '../../components/sections/DocumentsSection';
 import { SearchX, FileEdit } from 'lucide-react';
 
@@ -20,7 +20,7 @@ interface PageData {
   title: string;
   slug: string;
   status: string;
-  sections: any[];
+  sections: SectionData[];
   documents?: PageDocument[];
 }
 
@@ -30,10 +30,16 @@ const InstitutionalPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
-  useEffect(() => {
-    if (!slug) return;
+  // Al navegar a otra página se reinicia el estado durante el render
+  const [prevSlug, setPrevSlug] = useState(slug);
+  if (prevSlug !== slug) {
+    setPrevSlug(slug);
     setIsLoading(true);
     setNotFound(false);
+  }
+
+  useEffect(() => {
+    if (!slug) return;
 
     apiClient.get(`/public/pages/${slug}`)
       .then(res => setPage(res.data.data))

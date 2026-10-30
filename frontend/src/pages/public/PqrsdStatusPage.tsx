@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { apiClient } from '../../api/client';
 import { Search, AlertCircle, CheckCircle2 } from 'lucide-react';
+import type { ApiError } from '../../utils/apiError';
 
 
 interface QueryResult {
@@ -30,7 +31,7 @@ export const PqrsdStatusPage: React.FC = () => {
     setErrorMsg(null);
     setResult(null);
 
-    const payload: any = { filing_number: filingNumber.trim() };
+    const payload: Record<string, string> = { filing_number: filingNumber.trim() };
     if (useToken) {
       payload.security_hash = securityHash.trim();
     } else {
@@ -40,7 +41,8 @@ export const PqrsdStatusPage: React.FC = () => {
     try {
       const res = await apiClient.post('/public/pqrsd/query', payload);
       setResult(res.data);
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as ApiError;
       if (err.response?.status === 429) {
         setErrorMsg(err.response.data?.message ?? 'Ha realizado demasiadas consultas en poco tiempo. Espere un minuto e intente nuevamente.');
       } else if (err.response && err.response.data && err.response.data.message) {

@@ -22,7 +22,7 @@ class UserSeeder extends Seeder
             ['email' => 'editor@personeria-pacho.gov.co'],
             [
                 'name' => 'Secretaría General / Editor',
-                'password' => Hash::make(env('SEED_EDITOR_PASSWORD') ?: 'EditPacho2026*'),
+                'password' => Hash::make(env('SEED_EDITOR_PASSWORD') ?: 'EditorPacho2026*'),
                 'is_active' => true,
                 'email_verified_at' => now(),
             ]

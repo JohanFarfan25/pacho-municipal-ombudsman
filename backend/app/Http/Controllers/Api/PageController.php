@@ -107,7 +107,8 @@ class PageController extends Controller
      */
     public function show(Page $page): JsonResponse
     {
-        $page->load(['creator:id,name', 'updater:id,name', 'sections.contents']);
+        // Se usa sectionContents (JSON: section_contents), la clave que consume el frontend.
+        $page->load(['creator:id,name', 'updater:id,name', 'sections.sectionContents']);
 
         return response()->json(['data' => $page]);
     }
@@ -179,7 +180,7 @@ class PageController extends Controller
             modelType: Page::class,
             modelId: $page->id,
             oldValues: ['status' => $oldStatus],
-            newValues: ['status' => $page->status]
+            newValues: ['status' => $page->status, 'published_at' => $page->published_at]
         );
 
         return response()->json([
@@ -214,6 +215,8 @@ class PageController extends Controller
 
     /**
      * Consulta pública de una página publicada por su slug (portal institucional).
+     * Incluye las secciones visibles con sus contenidos (section_contents) y los
+     * documentos asociados no derogados, del más reciente al más antiguo.
      * @author Johan Alexander Farfán Sierra <johanfarfan25@gmail.com>
      * @param string $slug
      * @return \Illuminate\Http\JsonResponse
@@ -222,8 +225,18 @@ class PageController extends Controller
     {
         $page = Page::published()
             ->where('slug', $slug)
-            ->with(['sections' => fn ($q) => $q->where('is_visible', true), 'sections.contents'])
-            ->firstOrFail();
+            ->with([
+                'sections' => fn ($q) => $q->where('is_visible', true),
+                'sections.sectionContents',
+                'documents' => fn ($q) => $q->where('validity', '!=', 'derogada')->orderByDesc('created_at'),
+            ])
+            ->first();
+
+        if (! $page) {
+            return response()->json([
+                'message' => 'Página institucional no encontrada o no disponible públicamente.',
+            ], 404);
+        }
 
         return response()->json(['data' => $page]);
     }

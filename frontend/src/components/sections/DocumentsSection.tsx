@@ -10,8 +10,8 @@ interface DocumentItem {
     description?: string;
     norm_type?: string;
     validity?: 'vigente' | 'derogada' | 'modificada';
-    file_format?: string;
-    file_size?: number;
+    file_format?: string | null;
+    file_size?: number | null;
     download_url?: string;
   };
 }
@@ -34,7 +34,7 @@ const VALIDITY_COLORS: Record<string, string> = {
   modificada: 'bg-amber-100 text-amber-700',
 };
 
-const formatSize = (bytes?: number) => {
+const formatSize = (bytes?: number | null) => {
   if (!bytes) return null;
   const mb = bytes / (1024 * 1024);
   return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;

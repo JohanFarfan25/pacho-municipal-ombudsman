@@ -74,12 +74,11 @@ export const SiteNotification: React.FC = () => {
 
   // La próxima notificación de la cola solo entra en escena cuando la
   // anterior ya terminó su transición de cierre (displayed queda en null).
-  useEffect(() => {
-    if (!displayed && queue.length > 0) {
-      setDisplayed(queue[0]);
-      setPhase('enter');
-    }
-  }, [queue, displayed]);
+  // Se ajusta durante el render en vez de en un efecto.
+  if (!displayed && queue.length > 0) {
+    setDisplayed(queue[0]);
+    setPhase('enter');
+  }
 
   useEffect(() => {
     if (phase !== 'enter') return;

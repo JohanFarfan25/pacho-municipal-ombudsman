@@ -18,5 +18,12 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      // Los contextos exportan su proveedor junto con el hook que lo consume.
+      'react-refresh/only-export-components': [
+        'error',
+        { allowExportNames: ['useAuth', 'useAccessibility', 'useConfirm', 'useInstitutionalSettings'] },
+      ],
+    },
   },
 ])

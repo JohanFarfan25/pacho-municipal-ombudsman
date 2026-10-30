@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiClient } from '../../api/client';
 import { Search, X, SearchX, FileText, Link2 } from 'lucide-react';
@@ -57,29 +57,40 @@ export const SiteSearch: React.FC<Props> = ({ onClose }) => {
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  const close = () => {
+  const close = useCallback(() => {
     setShown(false);
     setTimeout(onClose, TRANSITION_MS);
-  };
+  }, [onClose]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [close]);
+
+  // Los estados que dependen solo del texto se actualizan en el handler;
+  // el efecto se encarga únicamente de la petición con debounce.
+  const handleQueryChange = (value: string) => {
+    setQuery(value);
+    if (value.trim().length < 2) {
+      setResults(null);
+      setSearchError(null);
+      setIsLoading(false);
+    } else {
+      setIsLoading(true);
+    }
+  };
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
     const term = query.trim();
     if (term.length < 2) {
-      setResults(null);
-      setSearchError(null);
-      setIsLoading(false);
+      // Invalida cualquier respuesta en vuelo de una búsqueda anterior.
+      requestIdRef.current++;
       return;
     }
 
-    setIsLoading(true);
     const requestId = ++requestIdRef.current;
     debounceRef.current = setTimeout(() => {
       apiClient.get('/public/search', { params: { q: term } })
@@ -144,7 +155,7 @@ export const SiteSearch: React.FC<Props> = ({ onClose }) => {
             ref={inputRef}
             type="search"
             value={query}
-            onChange={e => setQuery(e.target.value)}
+            onChange={e => handleQueryChange(e.target.value)}
             placeholder="Buscar páginas, resoluciones, trámites…"
             className="flex-1 text-sm text-pacho-navy placeholder:text-pacho-navy/40 outline-none"
           />

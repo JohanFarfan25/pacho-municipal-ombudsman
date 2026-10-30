@@ -83,11 +83,13 @@ export const Navbar: React.FC = () => {
     };
   }, []);
 
-  // Cerrar menú móvil al cambiar de ruta
-  useEffect(() => {
+  // Cerrar menú móvil al cambiar de ruta (ajuste durante el render, sin efecto)
+  const [prevPathname, setPrevPathname] = useState(location.pathname);
+  if (prevPathname !== location.pathname) {
+    setPrevPathname(location.pathname);
     setMobileOpen(false);
     setActiveDropdown(null);
-  }, [location.pathname]);
+  }
 
   const handleDropdownToggle = (id: number) => {
     setActiveDropdown(activeDropdown === id ? null : id);

@@ -2,7 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditLog;
+use App\Models\Document;
 use App\Models\Page;
+use App\Models\Section;
+use App\Models\SectionContent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -218,5 +222,124 @@ class PageManagementTest extends TestCase
                     'status' => 'published',
                 ],
             ]);
+    }
+
+    public function test_status_change_audit_includes_published_at(): void
+    {
+        $page = Page::create([
+            'title' => 'Plan Anticorrupción',
+            'slug' => 'plan-anticorrupcion',
+            'status' => 'draft',
+            'created_by' => $this->admin->id,
+        ]);
+
+        $this->withHeader('Authorization', 'Bearer ' . $this->adminToken)
+            ->patchJson("/api/admin/pages/{$page->id}/status", ['status' => 'published'])
+            ->assertStatus(200);
+
+        $log = AuditLog::where('action', 'page.status_changed')
+            ->where('model_id', $page->id)
+            ->latest('id')
+            ->firstOrFail();
+
+        $this->assertEquals('published', $log->new_values['status']);
+        $this->assertNotNull($log->new_values['published_at']);
+    }
+
+    public function test_admin_page_detail_includes_section_contents_in_order(): void
+    {
+        $page = Page::create([
+            'title' => 'Página con Secciones',
+            'slug' => 'pagina-con-secciones',
+            'status' => 'draft',
+            'created_by' => $this->admin->id,
+        ]);
+
+        $section = Section::create([
+            'page_id' => $page->id,
+            'type' => 'text_image',
+            'layout' => '100',
+            'title' => 'Bloque',
+            'order' => 1,
+            'is_visible' => false,
+        ]);
+
+        SectionContent::create([
+            'section_id' => $section->id,
+            'content_type' => 'text',
+            'payload' => ['headline' => 'Segundo'],
+            'order' => 2,
+        ]);
+        SectionContent::create([
+            'section_id' => $section->id,
+            'content_type' => 'text',
+            'payload' => ['headline' => 'Primero'],
+            'order' => 1,
+        ]);
+
+        $response = $this->withHeader('Authorization', 'Bearer ' . $this->adminToken)
+            ->getJson("/api/admin/pages/{$page->id}");
+
+        $response->assertStatus(200);
+
+        // El editor del admin consume la clave section_contents e incluye secciones ocultas.
+        $contents = $response->json('data.sections.0.section_contents');
+        $this->assertCount(2, $contents);
+        $this->assertEquals('Primero', $contents[0]['payload']['headline']);
+        $this->assertEquals('Segundo', $contents[1]['payload']['headline']);
+    }
+
+    public function test_public_page_returns_spanish_404_message_when_not_available(): void
+    {
+        Page::create([
+            'title' => 'Borrador Privado',
+            'slug' => 'borrador-privado',
+            'status' => 'draft',
+            'created_by' => $this->admin->id,
+        ]);
+
+        $message = 'Página institucional no encontrada o no disponible públicamente.';
+
+        $this->getJson('/api/public/pages/borrador-privado')
+            ->assertStatus(404)
+            ->assertJson(['message' => $message]);
+
+        $this->getJson('/api/public/pages/no-existe')
+            ->assertStatus(404)
+            ->assertJson(['message' => $message]);
+    }
+
+    public function test_public_page_includes_non_derogated_documents_newest_first(): void
+    {
+        $page = Page::create([
+            'title' => 'Normatividad Interna',
+            'slug' => 'normatividad-interna',
+            'status' => 'published',
+            'published_at' => now(),
+            'created_by' => $this->admin->id,
+        ]);
+
+        $makeDocument = fn (string $title, string $validity, string $createdAt) => Document::forceCreate([
+            'title' => $title,
+            'file_path' => 'documents/' . str($title)->slug() . '.pdf',
+            'file_format' => 'pdf',
+            'file_size' => 1024,
+            'validity' => $validity,
+            'uploaded_by' => $this->admin->id,
+            'page_id' => $page->id,
+            'created_at' => $createdAt,
+            'updated_at' => $createdAt,
+        ]);
+
+        $makeDocument('Resolución Antigua', 'vigente', '2026-01-10 08:00:00');
+        $makeDocument('Resolución Reciente', 'modificada', '2026-03-10 08:00:00');
+        $makeDocument('Resolución Derogada', 'derogada', '2026-04-10 08:00:00');
+
+        $response = $this->getJson('/api/public/pages/normatividad-interna');
+
+        $response->assertStatus(200);
+
+        $titles = array_column($response->json('data.documents'), 'title');
+        $this->assertSame(['Resolución Reciente', 'Resolución Antigua'], $titles);
     }
 }

@@ -25,7 +25,7 @@ const DEFAULT_META: FormatMeta = {
   badgeFg: 'text-pacho-navy',
 };
 
-export const getDocumentFormatMeta = (format?: string | null): FormatMeta =>
+const getDocumentFormatMeta = (format?: string | null): FormatMeta =>
   FORMAT_META[(format ?? '').toLowerCase()] ?? DEFAULT_META;
 
 export const DocumentFormatIcon: React.FC<{ format?: string | null; size?: number; boxSize?: number }> = ({ format, size = 20, boxSize = 44 }) => {

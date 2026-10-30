@@ -238,7 +238,7 @@ class SectionManagementTest extends TestCase
         // Solo debe incluir 1 sección (la visible)
         $this->assertCount(1, $sections);
         $this->assertEquals('Sección Visible 1', $sections[0]['title']);
-        $this->assertEquals('Bienvenido al Portal Oficial', $sections[0]['contents'][0]['payload']['headline']);
+        $this->assertEquals('Bienvenido al Portal Oficial', $sections[0]['section_contents'][0]['payload']['headline']);
     }
 
     public function test_section_soft_delete_preserves_database_record(): void

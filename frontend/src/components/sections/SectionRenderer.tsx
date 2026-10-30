@@ -6,6 +6,7 @@ import { TextImageSection } from './TextImageSection';
 import { ContactPqrsdSection } from './ContactPqrsdSection';
 import { DocumentsSection } from './DocumentsSection';
 import { LogosCarouselSection } from './LogosCarouselSection';
+import type { ContentPayload } from '../admin/sectionContentOptions';
 
 export interface SectionData {
   id: number;
@@ -17,7 +18,7 @@ export interface SectionData {
   section_contents?: Array<{
     id: number;
     content_type: string;
-    payload: any;
+    payload: ContentPayload;
     order: number;
   }>;
 }
@@ -53,7 +54,7 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({ sections, news
             const textContent = contents.find((c) => c.content_type === 'text')?.payload || {};
             const images = contents
               .filter((c) => c.content_type === 'image' && c.payload?.image_url)
-              .map((c) => ({ image_url: c.payload.image_url, alt_text: c.payload.alt_text, position: c.payload.position }));
+              .map((c) => ({ image_url: c.payload.image_url ?? '', alt_text: c.payload.alt_text, position: c.payload.position }));
             return (
               <BannerSection
                 key={section.id}

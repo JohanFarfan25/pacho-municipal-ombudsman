@@ -113,6 +113,28 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 /**
+ * Lee la sesión guardada en localStorage.
+ *
+ * Si falta el token o el usuario, o los datos del usuario están corruptos,
+ * descarta las credenciales locales y devuelve null.
+ *
+ * @returns Token y usuario almacenados, o null si no hay sesión válida.
+ */
+const readStoredSession = (): { token: string; user: User } | null => {
+    const storedToken = localStorage.getItem('auth_token');
+    const storedUser = localStorage.getItem('auth_user');
+    if (!storedToken || !storedUser) return null;
+
+    try {
+        return { token: storedToken, user: JSON.parse(storedUser) };
+    } catch {
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('auth_user');
+        return null;
+    }
+};
+
+/**
  * Proveedor global de autenticación.
  *
  * Gestiona la inicialización de la sesión, la recuperación de credenciales
@@ -128,45 +150,34 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
  * @returns Proveedor del contexto de autenticación.
  */
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+    /** Sesión almacenada en el navegador, leída una sola vez al montar el proveedor. */
+    const [storedSession] = useState(readStoredSession);
+
     /** Usuario autenticado en el estado de la aplicación. */
-    const [user, setUser] = useState<User | null>(null);
+    const [user, setUser] = useState<User | null>(storedSession?.user ?? null);
 
     /** Token de autenticación en el estado de la aplicación. */
-    const [token, setToken] = useState<string | null>(null);
+    const [token, setToken] = useState<string | null>(storedSession?.token ?? null);
 
-    /** Estado de carga durante la inicialización y recuperación de la sesión. */
-    const [isLoading, setIsLoading] = useState<boolean>(true);
+    /**
+     * Estado de carga durante la recuperación de la sesión. Sin sesión
+     * almacenada no hay nada que validar contra el backend.
+     */
+    const [isLoading, setIsLoading] = useState<boolean>(storedSession !== null);
 
     /**
      * Inicializa la sesión a partir de las credenciales almacenadas.
      *
-     * Si no existen el token o los datos del usuario, finaliza la carga
-     * sin establecer una sesión. Si existen, intenta recuperar los datos
-     * almacenados y consulta `/auth/me` para obtener la información actual
-     * del usuario desde el backend.
+     * Si no hay sesión almacenada no hace nada (el estado inicial ya la
+     * refleja). Si existe, consulta `/auth/me` para obtener la información
+     * actual del usuario desde el backend.
      *
      * Si la consulta tiene éxito, actualiza el usuario en memoria y en
      * localStorage. Si falla, limpia la sesión local. El estado de carga
      * finaliza cuando concluye el proceso de recuperación.
      */
     useEffect(() => {
-        const storedToken = localStorage.getItem('auth_token');
-        const storedUser = localStorage.getItem('auth_user');
-
-        if (!storedToken || !storedUser) {
-            setIsLoading(false);
-            return;
-        }
-
-        try {
-            setToken(storedToken);
-            setUser(JSON.parse(storedUser));
-        } catch (e) {
-            localStorage.removeItem('auth_token');
-            localStorage.removeItem('auth_user');
-            setIsLoading(false);
-            return;
-        }
+        if (!storedSession) return;
 
         // Los roles/permisos del usuario se guardaron en el navegador al iniciar
         // sesión; si un administrador los cambia después (ej. nuevo módulo),
@@ -187,7 +198,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 localStorage.removeItem('auth_user');
             })
             .finally(() => setIsLoading(false));
-    }, []);
+    }, [storedSession]);
 
     /**
      * Registra el listener para los eventos de sesión no autorizada.
@@ -238,7 +249,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             if (token) {
                 await apiClient.post('/auth/logout');
             }
-        } catch (e) {
+        } catch {
             // Ignorar errores si el token ya expiró
         } finally {
             setToken(null);
