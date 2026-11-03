@@ -112,6 +112,16 @@
     padding-left: 1.25rem;
   }
 
+  .cms-content ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+
+  /* Renglones en blanco que el autor deja en el editor de texto enriquecido. */
+  .cms-content p:empty {
+    min-height: 1lh;
+  }
+
   .cms-content li+li {
     margin-top: 0.25rem;
   }

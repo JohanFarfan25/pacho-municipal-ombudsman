@@ -45,6 +45,10 @@ const GROUPS: { title: string; description: string; fields: FieldDef[] }[] = [
             { key: 'office_hours', label: 'Horario de atención', kind: 'textarea', help: 'Cada línea se muestra en un renglón aparte.' },
             { key: 'email_contact', label: 'Correo de contacto', kind: 'email' },
             { key: 'email_notifications', label: 'Correo de notificaciones judiciales', kind: 'email' },
+            { key: 'phone_switchboard', label: 'Teléfono conmutador', kind: 'text' },
+            { key: 'phone_mobile', label: 'Teléfono móvil', kind: 'text' },
+            { key: 'phone_toll_free', label: 'Línea de atención gratuita', kind: 'text' },
+            { key: 'phone_anticorruption', label: 'Línea anticorrupción', kind: 'text' },
         ],
     },
     {

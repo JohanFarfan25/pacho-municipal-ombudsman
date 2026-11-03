@@ -4,6 +4,14 @@ import { MapPin, Phone, Mail, Clock, ExternalLink, Map } from 'lucide-react';
 import { useInstitutionalSettings } from '../../context/InstitutionalSettingsContext';
 import { SocialLinks } from './SocialLinks';
 
+/** Líneas telefónicas del pie de página; las que no tengan valor no se muestran. */
+const PHONE_LINES = [
+  { key: 'phone_switchboard', label: 'Teléfono Conmutador' },
+  { key: 'phone_mobile', label: 'Teléfono móvil' },
+  { key: 'phone_toll_free', label: 'Línea de atención gratuita' },
+  { key: 'phone_anticorruption', label: 'Línea anticorrupción' },
+] as const;
+
 export const Footer: React.FC = () => {
   const { settings, logoSrc } = useInstitutionalSettings();
 
@@ -62,10 +70,24 @@ export const Footer: React.FC = () => {
             )}
             {settings.email_notifications && (
               <li className="flex items-center gap-2">
-                <Phone size={15} className="text-pacho-orange shrink-0" aria-hidden="true" />
+                <Mail size={15} className="text-pacho-orange shrink-0" aria-hidden="true" />
                 <span>Notificaciones: {settings.email_notifications}</span>
               </li>
             )}
+            {PHONE_LINES.filter(({ key }) => settings[key]).map(({ key, label }) => (
+              <li key={key} className="flex items-center gap-2">
+                <Phone size={15} className="text-pacho-orange shrink-0" aria-hidden="true" />
+                <span>
+                  {label}:{' '}
+                  <a
+                    href={`tel:${settings[key].replace(/[^\d+]/g, '')}`}
+                    className="hover:text-pacho-orange transition-colors"
+                  >
+                    {settings[key]}
+                  </a>
+                </span>
+              </li>
+            ))}
           </ul>
         </div>
 

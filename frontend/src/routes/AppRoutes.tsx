@@ -11,6 +11,7 @@ import { Navbar } from '../components/common/Navbar';
 import { Footer } from '../components/common/Footer';
 import { SiteNotification } from '../components/common/SiteNotification';
 import { FooterLogosModule } from '../components/common/FooterLogosModule';
+import { ScrollToHash } from '../components/common/ScrollToHash';
 
 // Páginas públicas (lazy load)
 // Public pages — HomePage/PqrsdFilingPage/PqrsdStatusPage use named exports
@@ -50,9 +51,11 @@ const PageLoader: React.FC = () => (
 // Layout público envolvente
 const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <div className="min-h-screen flex flex-col">
+        <ScrollToHash />
         <SkipLink />
-        {/* Bloque superior fijo: GOV.CO, encabezado y navbar permanecen visibles al hacer scroll. */}
-        <div className="sticky top-0 z-40 shadow-md">
+        {/* Bloque superior fijo: GOV.CO, encabezado y navbar permanecen visibles al hacer scroll.
+            ScrollToHash mide su altura (data-sticky-header) para no tapar la sección destino. */}
+        <div className="sticky top-0 z-40 shadow-md" data-sticky-header>
             <GovCoBar />
             <Header />
             <Navbar />

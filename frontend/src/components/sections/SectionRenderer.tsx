@@ -7,6 +7,7 @@ import { ContactPqrsdSection } from './ContactPqrsdSection';
 import { DocumentsSection } from './DocumentsSection';
 import { LogosCarouselSection } from './LogosCarouselSection';
 import type { ContentPayload } from '../admin/sectionContentOptions';
+import { sectionAnchor } from '../../utils/sectionAnchor';
 
 export interface SectionData {
   id: number;
@@ -44,91 +45,107 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({ sections, news
     .filter((s) => s.is_visible)
     .sort((a, b) => a.order - b.order);
 
+  // Cada sección queda envuelta con un id (#ancla) derivado de su título,
+  // para enlaces como /institucional/nuestra-entidad#organigrama.
+  const usedAnchors = new Set<string>();
+  const anchorFor = (section: SectionData) => {
+    let anchor = sectionAnchor(section.title, section.id);
+    if (usedAnchors.has(anchor)) anchor = `${anchor}-${section.id}`;
+    usedAnchors.add(anchor);
+    return anchor;
+  };
+
   return (
     <div>
-      {sortedSections.map((section) => {
-        const contents = section.section_contents || [];
-
-        switch (section.type) {
-          case 'banner': {
-            const textContent = contents.find((c) => c.content_type === 'text')?.payload || {};
-            const images = contents
-              .filter((c) => c.content_type === 'image' && c.payload?.image_url)
-              .map((c) => ({ image_url: c.payload.image_url ?? '', alt_text: c.payload.alt_text, position: c.payload.position }));
-            return (
-              <BannerSection
-                key={section.id}
-                title={section.title}
-                payload={textContent}
-                images={images}
-              />
-            );
-          }
-
-          case 'links_cards':
-            return (
-              <LinksCardsSection
-                key={section.id}
-                title={section.title}
-                layout={section.layout}
-                contents={contents}
-              />
-            );
-
-          case 'documents':
-            return (
-              <DocumentsSection
-                key={section.id}
-                title={section.title}
-                layout={section.layout}
-                contents={contents}
-              />
-            );
-
-          case 'news':
-            return (
-              <NewsSection
-                key={section.id}
-                title={section.title}
-                contents={newsOverride?.contents ?? contents}
-                moreUrl={newsOverride?.moreUrl}
-              />
-            );
-
-          case 'text_image':
-            return (
-              <TextImageSection
-                key={section.id}
-                title={section.title}
-                layout={section.layout}
-                contents={contents}
-              />
-            );
-
-          case 'logos_carousel':
-            return (
-              <LogosCarouselSection
-                key={section.id}
-                title={section.title}
-                contents={contents}
-              />
-            );
-
-          case 'contact_pqrsd': {
-            const ctaContent = contents[0]?.payload || {};
-            return (
-              <ContactPqrsdSection
-                key={section.id}
-                title={section.title}
-                payload={ctaContent}
-              />
-            );
-          }
-
-          default:
-            return null;
-        }
-      })}
+      {sortedSections.map((section) => (
+        <div key={section.id} id={anchorFor(section)}>
+          {renderSection(section)}
+        </div>
+      ))}
     </div>
   );
+
+  function renderSection(section: SectionData) {
+    const contents = section.section_contents || [];
+
+    switch (section.type) {
+      case 'banner': {
+        const textContent = contents.find((c) => c.content_type === 'text')?.payload || {};
+        const images = contents
+          .filter((c) => c.content_type === 'image' && c.payload?.image_url)
+          .map((c) => ({ image_url: c.payload.image_url ?? '', alt_text: c.payload.alt_text, position: c.payload.position }));
+        return (
+          <BannerSection
+            key={section.id}
+            title={section.title}
+            payload={textContent}
+            images={images}
+          />
+        );
+      }
+
+      case 'links_cards':
+        return (
+          <LinksCardsSection
+            key={section.id}
+            title={section.title}
+            layout={section.layout}
+            contents={contents}
+          />
+        );
+
+      case 'documents':
+        return (
+          <DocumentsSection
+            key={section.id}
+            title={section.title}
+            layout={section.layout}
+            contents={contents}
+          />
+        );
+
+      case 'news':
+        return (
+          <NewsSection
+            key={section.id}
+            title={section.title}
+            contents={newsOverride?.contents ?? contents}
+            moreUrl={newsOverride?.moreUrl}
+          />
+        );
+
+      case 'text_image':
+        return (
+          <TextImageSection
+            key={section.id}
+            title={section.title}
+            layout={section.layout}
+            contents={contents}
+          />
+        );
+
+      case 'logos_carousel':
+        return (
+          <LogosCarouselSection
+            key={section.id}
+            title={section.title}
+            contents={contents}
+          />
+        );
+
+      case 'contact_pqrsd': {
+        const ctaContent = contents[0]?.payload || {};
+        return (
+          <ContactPqrsdSection
+            key={section.id}
+            title={section.title}
+            payload={ctaContent}
+          />
+        );
+      }
+
+      default:
+        return null;
+    }
+  }
 };

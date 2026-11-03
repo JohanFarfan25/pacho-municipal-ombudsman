@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { apiClient } from '../../api/client';
 import { ImagePlus, X, FileText, Upload } from 'lucide-react';
 import type { ApiError } from '../../utils/apiError';
+import { RichTextEditor } from './RichTextEditor';
 import {
     IMAGE_POSITION_LABELS,
     IMAGE_SIZE_LABELS,
@@ -198,8 +199,8 @@ export const SectionContentForm: React.FC<Props> = ({ contentType, payload, onCh
                         <input className={inputClass} value={payload.subtitle ?? ''} onChange={e => set('subtitle', e.target.value)} />
                     </div>
                     <div>
-                        <label className={labelClass}>Cuerpo (usado en secciones de texto e imagen)</label>
-                        <textarea rows={3} className={inputClass} value={payload.body ?? ''} onChange={e => set('body', e.target.value)} />
+                        <label className={labelClass} htmlFor="content-body">Cuerpo (usado en secciones de texto e imagen)</label>
+                        <RichTextEditor id="content-body" value={payload.body ?? ''} onChange={html => set('body', html)} />
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
@@ -444,7 +445,7 @@ export const SectionContentForm: React.FC<Props> = ({ contentType, payload, onCh
                                         : 'border-pacho-navy/30 text-pacho-navy/60 hover:border-pacho-green hover:text-pacho-green'
                                     }`}>
                                     <Upload size={15} />
-                                    {isUploadingDoc ? 'Subiendo documento…' : 'Subir un archivo nuevo (PDF, DOCX o XLSX · máx. 20 MB)'}
+                                    {isUploadingDoc ? 'Subiendo documento…' : 'Subir un archivo nuevo (PDF, DOCX o XLSX · máx. 100 MB)'}
                                     <input
                                         type="file"
                                         accept=".pdf,.docx,.xlsx"

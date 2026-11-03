@@ -16,7 +16,7 @@ class StoreDocumentRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'file' => ['required', 'file', 'mimes:pdf,docx,xlsx', 'max:20480'],
+            'file' => ['required', 'file', 'mimes:pdf,docx,xlsx', 'max:102400'],
             'norm_type' => ['nullable', 'string', 'max:100'],
             'expedition_date' => ['nullable', 'date'],
             'publication_date' => ['nullable', 'date'],
@@ -29,8 +29,9 @@ class StoreDocumentRequest extends FormRequest
     {
         return [
             'file.required' => 'Debe adjuntar un archivo de documento oficial.',
+            'file.uploaded' => 'El servidor rechazó el archivo: supera el tamaño máximo de subida configurado en PHP (upload_max_filesize / post_max_size).',
             'file.mimes' => 'El formato debe ser PDF, DOCX o XLSX.',
-            'file.max' => 'El archivo no debe superar los 20 MB.',
+            'file.max' => 'El archivo no debe superar los 100 MB.',
             'validity.in' => 'La vigencia debe ser: vigente, derogada o modificada.',
         ];
     }

@@ -69,6 +69,18 @@ export interface InstitutionalSettings {
     /** Correo electrónico para notificaciones judiciales. */
     email_notifications: string;
 
+    /** Teléfono conmutador de la entidad. */
+    phone_switchboard: string;
+
+    /** Teléfono móvil de atención. */
+    phone_mobile: string;
+
+    /** Línea de atención gratuita. */
+    phone_toll_free: string;
+
+    /** Línea anticorrupción. */
+    phone_anticorruption: string;
+
     /** Horarios de atención al público. */
     office_hours: string;
 
@@ -122,6 +134,10 @@ const DEFAULT_SETTINGS: InstitutionalSettings = {
     address: 'Carrera 16 # 7-29, Palacio Municipal, Pacho, Cundinamarca',
     email_contact: 'quejas.denuncias@personeria-pacho.gov.co',
     email_notifications: 'notificacionesjudiciales@personeria-pacho.gov.co',
+    phone_switchboard: '601 3132307015',
+    phone_mobile: '3132307015',
+    phone_toll_free: '3132307015',
+    phone_anticorruption: '3132307015',
     office_hours:
         'Lunes: 8:00 a.m. a 1:00 p.m.\nMartes a Viernes: 8:00 a.m. a 12:30 m. y 2:00 p.m. a 5:00 p.m.\nSábados: 8:00 a.m. a 1:00 p.m.',
     facebook_url: null,

@@ -2,11 +2,12 @@ import React from 'react';
 import DOMPurify from 'dompurify';
 import { useInstitutionalSettings } from '../../context/InstitutionalSettingsContext';
 import { applySettingsTokens } from '../../utils/settingsTokens';
+import { DocumentCard, type DocumentPayload } from './DocumentsSection';
 
 interface ContentItem {
   id: number;
   content_type: string;
-  payload: {
+  payload: DocumentPayload & {
     headline?: string;
     body?: string;
     image_url?: string;
@@ -35,7 +36,9 @@ const IMAGE_SIZE_CLASS: Record<string, string> = {
 const HTML_TAG_PATTERN = /<\/?[a-z][\s\S]*>/i;
 
 const sanitizeBody = (body: string) =>
-  DOMPurify.sanitize(body, { FORBID_TAGS: ['form', 'style'] });
+  // target se permite para que los enlaces del editor abran en pestaña nueva
+  // (el editor siempre los acompaña de rel="noopener noreferrer").
+  DOMPurify.sanitize(body, { FORBID_TAGS: ['form', 'style'], ADD_ATTR: ['target'] });
 
 export const TextImageSection: React.FC<TextImageProps> = ({
   title,
@@ -57,6 +60,13 @@ export const TextImageSection: React.FC<TextImageProps> = ({
       <div className={`grid gap-8 ${layout === '50_50' ? 'grid-cols-1 md:grid-cols-2 items-center' : 'grid-cols-1'}`}>
         {contents.map((item) => {
           const payload = item.payload;
+
+          // Un documento normativo agregado a esta sección se muestra con la
+          // misma tarjeta de las secciones de Documentos.
+          if (item.content_type === 'normative_document') {
+            return payload.download_url ? <DocumentCard key={item.id} payload={payload} /> : null;
+          }
+
           return (
             <div key={item.id} className="space-y-4">
               {payload.headline && (
