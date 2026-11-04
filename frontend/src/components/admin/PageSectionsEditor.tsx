@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { apiClient } from '../../api/client';
 import { useConfirm } from '../../context/ConfirmContext';
 import {
@@ -24,7 +25,18 @@ import {
 } from './sectionContentOptions';
 import type { ApiError } from '../../utils/apiError';
 
-type SectionType = 'banner' | 'text_image' | 'news' | 'links_cards' | 'contact_pqrsd' | 'documents' | 'logos_carousel';
+/**
+ * Lleva la vista hasta un formulario recién abierto y enfoca su primer campo,
+ * para que el usuario no tenga que buscarlo manualmente cuando hay muchas secciones.
+ */
+const scrollToForm = (el: HTMLElement | null) => {
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const field = el.querySelector<HTMLElement>('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])');
+    field?.focus({ preventScroll: true });
+};
+
+type SectionType = 'banner' | 'text_image' | 'news' | 'links_cards' | 'contact_pqrsd' | 'documents' | 'logos_carousel' | 'documents_catalog';
 type Layout = '100' | '50_50' | '33_33_33';
 
 interface SectionContentData {
@@ -52,6 +64,7 @@ const SECTION_TYPE_LABELS: Record<SectionType, string> = {
     contact_pqrsd: 'Llamado a la acción PQRSD',
     documents: 'Documentos',
     logos_carousel: 'Carrusel de logos / iconos enlazados',
+    documents_catalog: 'Repositorio de documentos (todos, con buscador y filtros)',
 };
 
 const LAYOUT_LABELS: Record<Layout, string> = {
@@ -68,6 +81,8 @@ const DEFAULT_CONTENT_TYPE: Record<SectionType, ContentType> = {
     contact_pqrsd: 'text',
     documents: 'normative_document',
     logos_carousel: 'logo_link',
+    // No usa bloques de contenido: lista los documentos de Admin > Documentos.
+    documents_catalog: 'normative_document',
 };
 
 const inputClass = 'w-full px-3 py-2 border border-pacho-navy/20 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-pacho-green';
@@ -90,6 +105,11 @@ export const PageSectionsEditor: React.FC<Props> = ({ pageId }) => {
         is_visible: true,
     });
     const [savingSection, setSavingSection] = useState(false);
+    const newSectionFormRef = useRef<HTMLFormElement>(null);
+
+    useEffect(() => {
+        if (showNewSectionForm) scrollToForm(newSectionFormRef.current);
+    }, [showNewSectionForm]);
 
     const reload = useCallback(async () => {
         setIsLoading(true);
@@ -190,7 +210,7 @@ export const PageSectionsEditor: React.FC<Props> = ({ pageId }) => {
             {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-md px-4 py-3 mb-4">{error}</div>}
 
             {showNewSectionForm && (
-                <form onSubmit={handleCreateSection} className="bg-paper-alt border border-pacho-navy/10 rounded-lg p-4 mb-4 space-y-3">
+                <form ref={newSectionFormRef} onSubmit={handleCreateSection} className="scroll-mt-24 bg-paper-alt border border-pacho-navy/10 rounded-lg p-4 mb-4 space-y-3">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label className="block text-xs font-medium text-pacho-navy/70 mb-1">Tipo de sección</label>
@@ -294,10 +314,26 @@ const SectionCard: React.FC<SectionCardProps> = ({ section, index, total, onTogg
     const [savingSection, setSavingSectionMeta] = useState(false);
     const [sectionError, setSectionError] = useState('');
 
+    // Cada apertura incrementa el contador para volver a desplazar la vista aunque el
+    // formulario ya estuviera abierto (p. ej. al pasar a editar otro bloque de contenido).
+    const editSectionFormRef = useRef<HTMLFormElement>(null);
+    const contentFormRef = useRef<HTMLFormElement>(null);
+    const [editSectionFocusTick, setEditSectionFocusTick] = useState(0);
+    const [contentFocusTick, setContentFocusTick] = useState(0);
+
+    useEffect(() => {
+        if (editSectionFocusTick) scrollToForm(editSectionFormRef.current);
+    }, [editSectionFocusTick]);
+
+    useEffect(() => {
+        if (contentFocusTick) scrollToForm(contentFormRef.current);
+    }, [contentFocusTick]);
+
     const openEditSectionForm = () => {
         setEditSection({ type: section.type, layout: section.layout, title: section.title ?? '' });
         setSectionError('');
         setShowEditSectionForm(true);
+        setEditSectionFocusTick(t => t + 1);
     };
 
     const handleUpdateSection = async (e: React.FormEvent) => {
@@ -329,6 +365,7 @@ const SectionCard: React.FC<SectionCardProps> = ({ section, index, total, onTogg
         setContentType(DEFAULT_CONTENT_TYPE[section.type]);
         setPayload({});
         setShowContentForm(true);
+        setContentFocusTick(t => t + 1);
     };
 
     const openNewImageForm = () => {
@@ -337,6 +374,7 @@ const SectionCard: React.FC<SectionCardProps> = ({ section, index, total, onTogg
         setContentType('image');
         setPayload({});
         setShowContentForm(true);
+        setContentFocusTick(t => t + 1);
     };
 
     const openEditContentForm = (content: SectionContentData) => {
@@ -345,6 +383,7 @@ const SectionCard: React.FC<SectionCardProps> = ({ section, index, total, onTogg
         setContentType(content.content_type);
         setPayload(content.payload ?? {});
         setShowContentForm(true);
+        setContentFocusTick(t => t + 1);
     };
 
     const handleSubmitContent = async (e: React.FormEvent) => {
@@ -437,7 +476,7 @@ const SectionCard: React.FC<SectionCardProps> = ({ section, index, total, onTogg
             </div>
 
             {showEditSectionForm && (
-                <form onSubmit={handleUpdateSection} className="bg-paper-alt border-b border-pacho-navy/10 p-4 space-y-3">
+                <form ref={editSectionFormRef} onSubmit={handleUpdateSection} className="scroll-mt-24 bg-paper-alt border-b border-pacho-navy/10 p-4 space-y-3">
                     {sectionError && <div className="bg-red-50 border border-red-200 text-red-700 text-xs rounded-md px-3 py-2">{sectionError}</div>}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
@@ -482,6 +521,16 @@ const SectionCard: React.FC<SectionCardProps> = ({ section, index, total, onTogg
                 </form>
             )}
 
+            {section.type === 'documents_catalog' ? (
+                <div className="p-4">
+                    <p className="text-xs text-pacho-navy/60 leading-relaxed">
+                        Esta sección no lleva bloques de contenido: muestra automáticamente todos los documentos
+                        cargados en{' '}
+                        <Link to="/admin/documentos" className="font-medium text-pacho-blue hover:underline">Admin &gt; Documentos</Link>,
+                        con buscador, filtros por año y vigencia y paginación. El diseño elegido define las columnas de la lista.
+                    </p>
+                </div>
+            ) : (
             <div className="p-4 space-y-4">
                 {showsImageGallery && (
                     <div>
@@ -592,7 +641,7 @@ const SectionCard: React.FC<SectionCardProps> = ({ section, index, total, onTogg
                 ))}
 
                 {showContentForm ? (
-                    <form onSubmit={handleSubmitContent} className="bg-paper-alt border border-pacho-navy/10 rounded-md p-3 space-y-3">
+                    <form ref={contentFormRef} onSubmit={handleSubmitContent} className="scroll-mt-24 bg-paper-alt border border-pacho-navy/10 rounded-md p-3 space-y-3">
                         <div className="flex items-center justify-between">
                             {editingContentId || lockContentType ? (
                                 <p className="text-xs font-medium text-pacho-navy/70">{CONTENT_TYPE_LABELS[contentType]}</p>
@@ -630,6 +679,7 @@ const SectionCard: React.FC<SectionCardProps> = ({ section, index, total, onTogg
                     </button>
                 )}
             </div>
+            )}
         </div>
     );
 };

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { apiClient } from '../../api/client';
 import { Search, AlertCircle, CheckCircle2 } from 'lucide-react';
 import type { ApiError } from '../../utils/apiError';
+import { PageHero } from '../../components/common/PageHero';
 
 
 interface QueryResult {
@@ -87,15 +88,16 @@ export const PqrsdStatusPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto py-12 px-4 space-y-8">
-      <div>
-        <h1 className="font-display text-3xl font-semibold text-pacho-navy">
-          Consulta y Seguimiento de Radicado
-        </h1>
-        <p className="text-sm text-pacho-navy/70 mt-1">
-          Ingrese su número de radicado oficial junto con su código criptográfico o número de documento para verificar el estado de su trámite en tiempo real.
-        </p>
-      </div>
+    <div>
+      <PageHero
+        title="Consulta y Seguimiento de Radicado"
+        description="Ingrese su número de radicado oficial junto con su código criptográfico o número de documento para verificar el estado de su trámite en tiempo real."
+        breadcrumbs={[
+          { label: 'Atención Ciudadana', to: '/atencion-ciudadana' },
+          { label: 'PQRSD', to: '/pqrsd' },
+        ]}
+      />
+      <div className="max-w-4xl mx-auto py-12 px-4 space-y-8">
 
       {/* Formulario de Consulta */}
       <form onSubmit={handleSearch} className="bg-white p-6 sm:p-8 rounded-lg border border-pacho-navy/10 space-y-5">
@@ -252,6 +254,7 @@ export const PqrsdStatusPage: React.FC = () => {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

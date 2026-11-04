@@ -4,6 +4,7 @@ import { apiClient } from '../../api/client';
 import { SectionRenderer, type SectionData } from '../../components/sections/SectionRenderer';
 import { DocumentsSection } from '../../components/sections/DocumentsSection';
 import { SearchX, FileEdit } from 'lucide-react';
+import { PageHero } from '../../components/common/PageHero';
 
 interface PageDocument {
   id: number;
@@ -19,6 +20,7 @@ interface PageData {
   id: number;
   title: string;
   slug: string;
+  summary?: string | null;
   status: string;
   sections: SectionData[];
   documents?: PageDocument[];
@@ -68,19 +70,12 @@ const InstitutionalPage: React.FC = () => {
     );
   }
 
+  const hasCatalog = page.sections?.some(s => s.type === 'documents_catalog' && s.is_visible) ?? false;
+
   return (
     <div>
-      {/* Breadcrumb + Título */}
-      <section className="bg-pacho-navy text-white border-t-4 border-pacho-green">
-        <div className="max-w-6xl mx-auto px-4 py-12">
-          <nav aria-label="Ruta de navegación" className="text-sm text-white/60 mb-3">
-            <a href="/" className="hover:text-white transition-colors">Inicio</a>
-            <span className="mx-2">/</span>
-            <span>{page.title}</span>
-          </nav>
-          <h1 className="font-display text-3xl font-semibold">{page.title}</h1>
-        </div>
-      </section>
+      {/* Breadcrumb + Título + descripción (resumen de la página) */}
+      <PageHero title={page.title} description={page.summary} />
 
       {/* Secciones dinámicas del CMS */}
       {page.sections && page.sections.length > 0 ? (
@@ -92,8 +87,9 @@ const InstitutionalPage: React.FC = () => {
         </div>
       )}
 
-      {/* Documentos asignados directamente a esta página desde el módulo de Documentos */}
-      {page.documents && page.documents.length > 0 && (
+      {/* Documentos asignados directamente a esta página desde el módulo de Documentos.
+          Si la página ya tiene un repositorio de documentos, esos documentos ya aparecen allí. */}
+      {page.documents && page.documents.length > 0 && !hasCatalog && (
         <DocumentsSection
           title="Documentos"
           layout="33_33_33"

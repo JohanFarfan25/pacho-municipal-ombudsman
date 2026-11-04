@@ -64,9 +64,9 @@ class PageManagementTest extends TestCase
         $response = $this->withHeader('Authorization', 'Bearer ' . $this->adminToken)
             ->getJson('/api/admin/pages');
         $response->assertStatus(200);
-        // Las 7 páginas obligatorias que crea la migración más las 2 del test
+        // Las 8 páginas obligatorias que crean las migraciones más las 2 del test
         $this->assertEquals(Page::count(), $response->json('total'));
-        $this->assertEquals(9, $response->json('total'));
+        $this->assertEquals(10, $response->json('total'));
 
         // Filtrar por estado draft
         $responseFilter = $this->withHeader('Authorization', 'Bearer ' . $this->adminToken)

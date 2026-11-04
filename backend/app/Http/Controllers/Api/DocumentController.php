@@ -21,11 +21,13 @@ class DocumentController extends Controller
     {
         $query = Document::query();
 
-        // Por defecto en el portal público se muestran documentos vigentes salvo que se filtre específicamente
-        if ($request->filled('validity')) {
-            $query->where('validity', $request->input('validity'));
-        } else {
-            $query->where('validity', '!=', 'derogada');
+        // Por defecto en el portal público se ocultan los derogados salvo que se filtre específicamente;
+        // «todas» devuelve el repositorio completo (lo usa la sección «Repositorio de documentos»).
+        $validity = $request->input('validity');
+        if ($validity !== 'todas') {
+            $request->filled('validity')
+                ? $query->where('validity', $validity)
+                : $query->where('validity', '!=', 'derogada');
         }
 
         if ($request->filled('norm_type')) {

@@ -20,7 +20,6 @@ const PqrsdFilingPage = lazy(() => import('../pages/public/PqrsdFilingPage').the
 const PqrsdStatusPage = lazy(() => import('../pages/public/PqrsdStatusPage').then(m => ({ default: m.PqrsdStatusPage })));
 // These pages use default exports
 const TransparencyPage = lazy(() => import('../pages/public/TransparencyPage'));
-const NormativityPage = lazy(() => import('../pages/public/NormativityPage'));
 const OpenDataPage = lazy(() => import('../pages/public/OpenDataPage'));
 const SitemapPage = lazy(() => import('../pages/public/SitemapPage'));
 const InstitutionalPage = lazy(() => import('../pages/public/InstitutionalPage'));
@@ -103,14 +102,6 @@ const AppRoutes: React.FC = () => {
                     element={
                         <PublicLayout>
                             <TransparencyPage />
-                        </PublicLayout>
-                    }
-                />
-                <Route
-                    path="/normatividad"
-                    element={
-                        <PublicLayout>
-                            <NormativityPage />
                         </PublicLayout>
                     }
                 />

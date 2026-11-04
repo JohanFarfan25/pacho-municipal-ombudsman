@@ -116,6 +116,11 @@ class DocumentManagementTest extends TestCase
         $responsePublic->assertStatus(200);
         $this->assertEquals(2, $responsePublic->json('total'));
 
+        // El repositorio de Normatividad pide «todas» para mostrar también los derogados
+        $responseAll = $this->getJson('/api/public/documents?validity=todas');
+        $responseAll->assertStatus(200);
+        $this->assertEquals(3, $responseAll->json('total'));
+
         // Filtrar por norm_type = Circular
         $responseCircular = $this->getJson('/api/public/documents?norm_type=Circular');
         $responseCircular->assertStatus(200);

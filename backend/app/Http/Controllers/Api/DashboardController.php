@@ -57,7 +57,7 @@ class DashboardController extends Controller
      *
      * @var array<int, string>
      */
-    private const SECTION_TYPES = ['banner', 'text_image', 'news', 'links_cards', 'contact_pqrsd', 'documents', 'logos_carousel'];
+    private const SECTION_TYPES = ['banner', 'text_image', 'news', 'links_cards', 'contact_pqrsd', 'documents', 'logos_carousel', 'documents_catalog'];
 
     /**
      * Obtener las estadísticas generales del panel administrativo.

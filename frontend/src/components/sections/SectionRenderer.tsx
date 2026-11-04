@@ -5,13 +5,14 @@ import { NewsSection } from './NewsSection';
 import { TextImageSection } from './TextImageSection';
 import { ContactPqrsdSection } from './ContactPqrsdSection';
 import { DocumentsSection } from './DocumentsSection';
+import { DocumentsCatalogSection } from './DocumentsCatalogSection';
 import { LogosCarouselSection } from './LogosCarouselSection';
 import type { ContentPayload } from '../admin/sectionContentOptions';
 import { sectionAnchor } from '../../utils/sectionAnchor';
 
 export interface SectionData {
   id: number;
-  type: 'banner' | 'text_image' | 'news' | 'links_cards' | 'contact_pqrsd' | 'documents' | 'logos_carousel';
+  type: 'banner' | 'text_image' | 'news' | 'links_cards' | 'contact_pqrsd' | 'documents' | 'logos_carousel' | 'documents_catalog';
   layout?: '100' | '50_50' | '33_33_33';
   title?: string;
   order: number;
@@ -101,6 +102,15 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({ sections, news
             title={section.title}
             layout={section.layout}
             contents={contents}
+          />
+        );
+
+      case 'documents_catalog':
+        return (
+          <DocumentsCatalogSection
+            key={section.id}
+            title={section.title}
+            layout={section.layout}
           />
         );
 

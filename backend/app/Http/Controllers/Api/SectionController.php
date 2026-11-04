@@ -57,7 +57,7 @@ class SectionController extends Controller
     {
         $validated = $request->validate([
             'title' => ['nullable', 'string', 'max:255'],
-            'type' => ['sometimes', 'in:banner,text_image,news,links_cards,contact_pqrsd,documents,logos_carousel'],
+            'type' => ['sometimes', 'in:banner,text_image,news,links_cards,contact_pqrsd,documents,logos_carousel,documents_catalog'],
             'layout' => ['nullable', 'in:100,50_50,33_33_33'],
             'is_visible' => ['boolean'],
             'order' => ['nullable', 'integer', 'min:0'],

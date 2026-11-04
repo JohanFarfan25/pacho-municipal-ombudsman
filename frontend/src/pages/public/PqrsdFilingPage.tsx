@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../../api/client';
 import {
-  FileText,
   CheckCircle2,
   AlertCircle,
   Upload,
@@ -11,6 +10,7 @@ import {
   Check,
 } from 'lucide-react';
 import type { ApiError } from '../../utils/apiError';
+import { PageHero } from '../../components/common/PageHero';
 
 
 interface ReceiptData {
@@ -327,20 +327,13 @@ export const PqrsdFilingPage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-4xl mx-auto py-12 px-4">
-      {/* Encabezado de Página */}
-      <div className="mb-8 space-y-2">
-        <div className="flex items-center gap-2 text-sm text-pacho-green font-medium">
-          <FileText size={16} />
-          <span>Atención al ciudadano</span>
-        </div>
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-pacho-navy">
-          Radicación de PQRSD en Línea
-        </h1>
-        <p className="text-sm text-pacho-navy/70 leading-relaxed max-w-3xl">
-          Presente peticiones, quejas, reclamos, sugerencias o denuncias formalmente ante la Personería Municipal de Pacho. Su solicitud recibirá un número de radicado oficial consecutivo y seguimiento en línea.
-        </p>
-      </div>
+    <div>
+      <PageHero
+        title="Radicación de PQRSD en Línea"
+        description="Presente peticiones, quejas, reclamos, sugerencias o denuncias formalmente ante la Personería Municipal de Pacho. Su solicitud recibirá un número de radicado oficial consecutivo y seguimiento en línea."
+        breadcrumbs={[{ label: 'Atención Ciudadana', to: '/atencion-ciudadana' }]}
+      />
+      <div className="max-w-4xl mx-auto py-12 px-4">
 
       {errorMsg && (
         <div role="alert" className="mb-6 p-4 rounded-md bg-red-50 border border-red-200 text-red-800 text-sm flex items-start gap-3">
@@ -720,6 +713,7 @@ export const PqrsdFilingPage: React.FC = () => {
           </button>
         </div>
       </form>
+      </div>
     </div>
   );
 };

@@ -41,6 +41,7 @@ export const SECTION_TYPE_META: Record<string, CategoryMeta> = {
   contact_pqrsd: { label: "CTA PQRSD", color: PALETTE.red },
   documents: { label: "Documentos", color: PALETTE.slate },
   logos_carousel: { label: "Carrusel de logos", color: PALETTE.blueDark },
+  documents_catalog: { label: "Repositorio de documentos", color: PALETTE.navy },
 };
 
 export const ROLE_BAR_COLORS = [

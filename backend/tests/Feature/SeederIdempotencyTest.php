@@ -28,7 +28,7 @@ class SeederIdempotencyTest extends TestCase
 
     private const REQUIRED_PAGES = [
         'inicio', 'datos-abiertos', 'noticias', 'transparencia',
-        'atencion-ciudadana', 'politica-privacidad', 'terminos-y-condiciones',
+        'atencion-ciudadana', 'politica-privacidad', 'terminos-y-condiciones', 'normatividad',
     ];
 
     public function test_migrations_alone_create_required_base_data(): void
@@ -41,7 +41,7 @@ class SeederIdempotencyTest extends TestCase
         $this->assertSame(32, InstitutionalSetting::count());
 
         $this->assertEqualsCanonicalizing(self::REQUIRED_PAGES, Page::pluck('slug')->all());
-        $this->assertSame(8, Section::count());
+        $this->assertSame(9, Section::count());
         $this->assertSame(21, SectionContent::count());
         $transparency = Page::where('slug', 'transparencia')->sole();
         $this->assertSame(12, SectionContent::whereIn('section_id', $transparency->sections()->where('type', 'links_cards')->pluck('id'))->count());
@@ -62,8 +62,8 @@ class SeederIdempotencyTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertSame(2, User::count());
-        $this->assertSame(8, Page::count());
-        $this->assertSame(12, Section::count());
+        $this->assertSame(9, Page::count());
+        $this->assertSame(13, Section::count());
         $this->assertSame(32, SectionContent::count());
         $this->assertSame(2, Menu::count());
         $this->assertSame(19, MenuItem::count());
@@ -80,11 +80,11 @@ class SeederIdempotencyTest extends TestCase
 
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame(8, Page::withTrashed()->count());
+        $this->assertSame(9, Page::withTrashed()->count());
         $this->assertTrue(Page::withTrashed()->where('slug', 'noticias')->first()->trashed());
         $this->assertSame('Inicio editado', Page::where('slug', 'inicio')->value('title'));
         $this->assertSame(0, Page::where('slug', 'datos-abiertos')->first()->sections()->count());
-        $this->assertSame(11, Section::count());
+        $this->assertSame(12, Section::count());
         $this->assertSame(19, MenuItem::count());
         $this->assertSame(2, User::count());
     }
