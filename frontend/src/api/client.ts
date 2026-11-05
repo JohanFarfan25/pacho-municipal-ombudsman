@@ -68,6 +68,51 @@ apiClient.interceptors.request.use(
 );
 
 /**
+ * Indica si la API se consume mediante el proxy de Vite (URL base relativa,
+ * p. ej. `/api`). En ese modo los archivos de `/storage` también deben
+ * pedirse de forma relativa para que funcionen al compartir el sitio por
+ * un túnel (Cloudflare), donde `127.0.0.1:8000` no es accesible.
+ */
+const USES_PROXY = API_BASE_URL.startsWith("/");
+
+/** Origen del backend cuando la API se consume de forma directa. */
+const BACKEND_ORIGIN = USES_PROXY ? "" : new URL(API_BASE_URL).origin;
+
+/** URLs absolutas locales de `/storage` generadas por Laravel con `asset()`. */
+const LOCAL_STORAGE_URL = /https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?(?=\/storage\/)/g;
+
+/** Rutas relativas de `/storage` (al inicio o dentro de HTML/atributos). */
+const RELATIVE_STORAGE_URL = /(^|["'(\s=])(\/storage\/)/g;
+
+/**
+ * Ajusta las URLs de archivos en `/storage` según el modo de conexión:
+ * - Con proxy: `http://127.0.0.1:8000/storage/...` → `/storage/...`
+ * - Directo: `/storage/...` → `http://127.0.0.1:8000/storage/...`
+ *
+ * Recorre recursivamente objetos y arreglos; no toca Blobs ni ArrayBuffers.
+ */
+function normalizeStorageUrls<T>(value: T): T {
+  if (typeof value === "string") {
+    return (
+      USES_PROXY
+        ? value.replace(LOCAL_STORAGE_URL, "")
+        : value.replace(RELATIVE_STORAGE_URL, `$1${BACKEND_ORIGIN}$2`)
+    ) as T;
+  }
+  if (Array.isArray(value)) {
+    return value.map(normalizeStorageUrls) as T;
+  }
+  if (value && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype) {
+    const result: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value)) {
+      result[key] = normalizeStorageUrls(item);
+    }
+    return result as T;
+  }
+  return value;
+}
+
+/**
  * Interceptor de respuestas HTTP.
  *
  * Devuelve las respuestas exitosas sin modificaciones. Cuando se recibe
@@ -85,7 +130,10 @@ apiClient.interceptors.request.use(
  * puedan ser gestionados por los componentes o servicios consumidores.
  */
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    response.data = normalizeStorageUrls(response.data);
+    return response;
+  },
   (error) => {
     if (error.response && error.response.status === 401) {
       // Si el token expiró o es inválido en una ruta protegida
