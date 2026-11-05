@@ -78,7 +78,7 @@ class SearchController extends Controller
             if (isset($pages[$match->page_id])) {
                 continue;
             }
-            $snippet = trim((string) $match->snippet);
+            $snippet = trim(html_entity_decode(strip_tags((string) $match->snippet)));
             if ($snippet === '' || mb_strlen($snippet) > 300) {
                 // Un match dentro de un bloque de texto muy largo no cabe
                 // como fragmento legible; se muestra igual la página, sin cita.

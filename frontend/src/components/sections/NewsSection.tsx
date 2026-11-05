@@ -1,6 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import DOMPurify from 'dompurify';
 import { Calendar, ArrowUpRight, Newspaper } from 'lucide-react';
+
+// El resumen puede venir como texto plano (noticias antiguas) o como HTML del
+// editor enriquecido; el HTML se sanea antes de inyectarlo para evitar XSS.
+const HTML_TAG_PATTERN = /<\/?[a-z][\s\S]*>/i;
+const sanitizeSummary = (html: string) =>
+  DOMPurify.sanitize(html, { FORBID_TAGS: ['form', 'style'], ADD_ATTR: ['target'] });
 
 interface NewsItem {
   id: number;
@@ -145,9 +152,16 @@ export const NewsSection: React.FC<NewsProps> = ({ title, contents = [], moreUrl
                   </h3>
 
                   {payload.summary && (
-                    <p className={`text-sm text-pacho-navy/70 leading-relaxed whitespace-pre-line ${moreUrl ? 'line-clamp-3' : ''}`}>
-                      {payload.summary}
-                    </p>
+                    HTML_TAG_PATTERN.test(payload.summary) ? (
+                      <div
+                        className={`cms-content prose prose-sm max-w-none text-sm text-pacho-navy/70 leading-relaxed ${moreUrl ? 'line-clamp-3' : ''}`}
+                        dangerouslySetInnerHTML={{ __html: sanitizeSummary(payload.summary) }}
+                      />
+                    ) : (
+                      <p className={`text-sm text-pacho-navy/70 leading-relaxed whitespace-pre-line ${moreUrl ? 'line-clamp-3' : ''}`}>
+                        {payload.summary}
+                      </p>
+                    )
                   )}
                 </div>
 

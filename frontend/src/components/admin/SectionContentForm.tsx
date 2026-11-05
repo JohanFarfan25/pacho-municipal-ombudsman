@@ -315,8 +315,8 @@ export const SectionContentForm: React.FC<Props> = ({ contentType, payload, onCh
                         <input required className={inputClass} value={payload.title ?? ''} onChange={e => set('title', e.target.value)} />
                     </div>
                     <div>
-                        <label className={labelClass}>Resumen</label>
-                        <textarea rows={3} className={inputClass} value={payload.summary ?? ''} onChange={e => set('summary', e.target.value)} />
+                        <label className={labelClass} htmlFor="news-summary">Resumen</label>
+                        <RichTextEditor id="news-summary" value={payload.summary ?? ''} onChange={html => set('summary', html)} />
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
