@@ -9,6 +9,7 @@ interface DocumentItem {
     title?: string;
     description?: string;
     norm_type?: string;
+    expedition_date?: string | null;
     validity?: 'vigente' | 'derogada' | 'modificada';
     file_format?: string | null;
     file_size?: number | null;
@@ -115,7 +116,20 @@ export const DocumentsSection: React.FC<DocumentsSectionProps> = ({
       ? 'grid-cols-1 md:grid-cols-2'
       : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
 
-  const items = contents.filter(item => item.payload?.download_url);
+  // De la fecha de expedición más reciente a la más antigua; los documentos
+  // sin fecha van al final conservando el orden en que se agregaron.
+  const items = contents
+    .filter(item => item.payload?.download_url)
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => {
+      const da = a.item.payload.expedition_date ?? '';
+      const db = b.item.payload.expedition_date ?? '';
+      if (da === db) return a.index - b.index;
+      if (!da) return 1;
+      if (!db) return -1;
+      return db.localeCompare(da);
+    })
+    .map(({ item }) => item);
   if (items.length === 0) return null;
 
   return (

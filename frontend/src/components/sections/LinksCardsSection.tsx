@@ -1,14 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  FileText,
-  Search,
-  ShieldCheck,
-  Users,
-  HelpCircle,
-  ExternalLink,
-  ChevronRight,
-} from 'lucide-react';
+import { HelpCircle, ExternalLink, ChevronRight } from 'lucide-react';
+import { getIconComponent } from '../../utils/iconRegistry';
 
 interface CardItem {
   id: number;
@@ -37,20 +30,8 @@ export const LinksCardsSection: React.FC<LinksCardsProps> = ({
   contents = [],
 }) => {
   const getIcon = (name?: string) => {
-    switch (name?.toLowerCase()) {
-      case 'filetext':
-      case 'file-text':
-        return <FileText size={22} aria-hidden="true" />;
-      case 'search':
-        return <Search size={22} aria-hidden="true" />;
-      case 'shieldcheck':
-      case 'shield-check':
-        return <ShieldCheck size={22} aria-hidden="true" />;
-      case 'users':
-        return <Users size={22} aria-hidden="true" />;
-      default:
-        return <HelpCircle size={22} aria-hidden="true" />;
-    }
+    const Icon = getIconComponent(name, HelpCircle);
+    return <Icon size={22} aria-hidden="true" />;
   };
 
   const gridClass =

@@ -228,7 +228,7 @@ class PageController extends Controller
             ->with([
                 'sections' => fn ($q) => $q->where('is_visible', true),
                 'sections.sectionContents',
-                'documents' => fn ($q) => $q->where('validity', '!=', 'derogada')->orderByDesc('created_at'),
+                'documents' => fn ($q) => $q->where('validity', '!=', 'derogada')->orderByExpedition(),
             ])
             ->first();
 

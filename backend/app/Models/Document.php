@@ -40,6 +40,19 @@ class Document extends Model
         return asset('storage/' . $this->file_path);
     }
 
+    /**
+     * Orden de los listados de documentos: por fecha de expedición, de la más
+     * reciente a la más antigua. Los que no tienen fecha de expedición van al
+     * final; los empates se resuelven por publicación y luego por creación.
+     */
+    public function scopeOrderByExpedition($query)
+    {
+        return $query->orderByRaw('expedition_date IS NULL')
+            ->orderByDesc('expedition_date')
+            ->orderByDesc('publication_date')
+            ->orderByDesc('created_at');
+    }
+
     public function uploader()
     {
         return $this->belongsTo(User::class, 'uploaded_by');

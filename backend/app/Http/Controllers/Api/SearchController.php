@@ -101,7 +101,7 @@ class SearchController extends Controller
                     ->orWhere('description', 'like', $likeTerm)
                     ->orWhere('norm_type', 'like', $likeTerm);
             })
-            ->orderByDesc('publication_date')
+            ->orderByExpedition()
             ->limit(8)
             ->get(['id', 'title', 'description', 'norm_type', 'file_format', 'file_path']);
 

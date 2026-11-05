@@ -2,19 +2,7 @@ import React, { useEffect, useState } from 'react';
 import DOMPurify from 'dompurify';
 import {
   Search,
-  Landmark,
-  Scale,
-  Wallet,
-  ClipboardList,
-  BarChart3,
-  Users,
-  Phone,
-  FileSearch,
   FileText,
-  Globe,
-  Handshake,
-  ShieldCheck,
-  Newspaper,
   Lightbulb,
   ArrowRight,
   ExternalLink,
@@ -24,6 +12,7 @@ import { apiClient } from '../../api/client';
 import { SectionRenderer, type SectionData } from '../../components/sections/SectionRenderer';
 import { useInstitutionalSettings } from '../../context/InstitutionalSettingsContext';
 import { applySettingsTokens } from '../../utils/settingsTokens';
+import { getIconComponent } from '../../utils/iconRegistry';
 
 /**
  * Transparencia y Acceso a la Información (Ley 1712 de 2014, Res. 1519 de
@@ -38,24 +27,7 @@ import { applySettingsTokens } from '../../utils/settingsTokens';
  * Si la API no responde se muestra el contenido base, igual al de la migración.
  */
 
-const ICONS: Record<string, LucideIcon> = {
-  landmark: Landmark,
-  scale: Scale,
-  wallet: Wallet,
-  clipboardlist: ClipboardList,
-  barchart3: BarChart3,
-  users: Users,
-  phone: Phone,
-  filesearch: FileSearch,
-  filetext: FileText,
-  globe: Globe,
-  handshake: Handshake,
-  shieldcheck: ShieldCheck,
-  newspaper: Newspaper,
-  search: Search,
-};
-
-const iconFor = (name?: string): LucideIcon => ICONS[(name ?? '').toLowerCase().replace(/[-_\s]/g, '')] ?? FileText;
+const iconFor = (name?: string): LucideIcon => getIconComponent(name, FileText);
 
 interface TransparencyData {
   title: string;

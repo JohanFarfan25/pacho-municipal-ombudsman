@@ -70,6 +70,66 @@ class DocumentManagementTest extends TestCase
         ]);
     }
 
+    public function test_upload_legacy_excel_xls_document(): void
+    {
+        $file = UploadedFile::fake()->create('ejecucion_presupuestal_2022.xls', 256, 'application/vnd.ms-excel');
+
+        $response = $this->withHeader('Authorization', 'Bearer ' . $this->editorToken)
+            ->postJson('/api/admin/documents', [
+                'title' => 'Ejecución presupuestal 2022',
+                'file' => $file,
+                'expedition_date' => '2022-06-30',
+            ]);
+
+        $response->assertStatus(201);
+        $doc = Document::where('title', 'Ejecución presupuestal 2022')->first();
+        $this->assertSame('xls', $doc->file_format);
+        Storage::disk('public')->assertExists($doc->file_path);
+    }
+
+    public function test_upload_legacy_word_doc_document(): void
+    {
+        $file = UploadedFile::fake()->create('acuerdo_005_2019.doc', 256, 'application/msword');
+
+        $response = $this->withHeader('Authorization', 'Bearer ' . $this->editorToken)
+            ->postJson('/api/admin/documents', [
+                'title' => 'Acuerdo 005 de 2019',
+                'file' => $file,
+            ]);
+
+        $response->assertStatus(201);
+        $this->assertSame('doc', Document::where('title', 'Acuerdo 005 de 2019')->value('file_format'));
+    }
+
+    public function test_replace_document_file_accepts_up_to_100_mb(): void
+    {
+        $document = Document::create([
+            'title' => 'Manual de contratación',
+            'file_path' => 'documents/manual.pdf',
+            'file_format' => 'pdf',
+            'file_size' => 1024,
+            'uploaded_by' => $this->editor->id,
+        ]);
+        $headers = ['Authorization' => 'Bearer ' . $this->editorToken];
+
+        // 50 MB: antes se rechazaba al editar (límite de 20 MB).
+        $this->withHeaders($headers)
+            ->post("/api/admin/documents/{$document->id}", [
+                '_method' => 'PUT',
+                'file' => UploadedFile::fake()->create('manual.doc', 50 * 1024, 'application/msword'),
+            ], ['Accept' => 'application/json'])
+            ->assertOk();
+        $this->assertSame('doc', $document->fresh()->file_format);
+
+        $this->withHeaders($headers)
+            ->post("/api/admin/documents/{$document->id}", [
+                '_method' => 'PUT',
+                'file' => UploadedFile::fake()->create('manual.pdf', 101 * 1024, 'application/pdf'),
+            ], ['Accept' => 'application/json'])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.file.0', 'El archivo no debe superar los 100 MB.');
+    }
+
     public function test_public_documents_filtering(): void
     {
         // 1. Documento vigente

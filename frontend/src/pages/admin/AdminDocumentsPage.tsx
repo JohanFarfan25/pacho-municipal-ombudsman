@@ -133,7 +133,7 @@ const AdminDocumentsPage: React.FC = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!editingId && !file) { alert('Selecciona un archivo (PDF, DOCX o XLSX).'); return; }
+        if (!editingId && !file) { alert('Selecciona un archivo (PDF, DOC, DOCX, XLS o XLSX).'); return; }
         setIsSaving(true);
         try {
             const fd = new FormData();
@@ -338,7 +338,7 @@ const AdminDocumentsPage: React.FC = () => {
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-pacho-navy/80 mb-1">
-                                            Archivo {editingId ? '(opcional — deja vacío para conservar el actual)' : '(PDF, DOCX o XLSX)'}
+                                            Archivo {editingId ? '(opcional — deja vacío para conservar el actual)' : '(PDF, DOC, DOCX, XLS o XLSX)'}
                                         </label>
                                         {editingFile?.download_url && (
                                             <a
@@ -356,7 +356,7 @@ const AdminDocumentsPage: React.FC = () => {
                                         <input
                                             id="doc-file-input"
                                             type="file"
-                                            accept=".pdf,.docx,.xlsx"
+                                            accept=".pdf,.doc,.docx,.xls,.xlsx"
                                             onChange={e => setFile(e.target.files?.[0] ?? null)}
                                             required={!editingId}
                                             className="w-full text-sm text-pacho-navy/60 file:mr-3 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-pacho-green/10 file:text-pacho-green hover:file:bg-pacho-green/20"

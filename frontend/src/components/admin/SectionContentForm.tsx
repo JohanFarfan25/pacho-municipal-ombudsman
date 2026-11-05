@@ -3,6 +3,7 @@ import { apiClient } from '../../api/client';
 import { ImagePlus, X, FileText, Upload } from 'lucide-react';
 import type { ApiError } from '../../utils/apiError';
 import { RichTextEditor } from './RichTextEditor';
+import { IconPicker } from './IconPicker';
 import {
     IMAGE_POSITION_LABELS,
     IMAGE_SIZE_LABELS,
@@ -363,8 +364,8 @@ export const SectionContentForm: React.FC<Props> = ({ contentType, payload, onCh
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label className={labelClass}>Ícono (file-text, search, shield-check, users)</label>
-                            <input className={inputClass} value={payload.icon ?? ''} onChange={e => set('icon', e.target.value)} />
+                            <label className={labelClass} htmlFor="card-icon">Ícono</label>
+                            <IconPicker id="card-icon" value={payload.icon} onChange={name => set('icon', name)} />
                         </div>
                         <div>
                             <label className={labelClass}>Etiqueta / categoría</label>
@@ -445,10 +446,10 @@ export const SectionContentForm: React.FC<Props> = ({ contentType, payload, onCh
                                         : 'border-pacho-navy/30 text-pacho-navy/60 hover:border-pacho-green hover:text-pacho-green'
                                     }`}>
                                     <Upload size={15} />
-                                    {isUploadingDoc ? 'Subiendo documento…' : 'Subir un archivo nuevo (PDF, DOCX o XLSX · máx. 100 MB)'}
+                                    {isUploadingDoc ? 'Subiendo documento…' : 'Subir un archivo nuevo (PDF, DOC, DOCX, XLS o XLSX · máx. 100 MB)'}
                                     <input
                                         type="file"
-                                        accept=".pdf,.docx,.xlsx"
+                                        accept=".pdf,.doc,.docx,.xls,.xlsx"
                                         disabled={!payload.title || isUploadingDoc}
                                         onChange={e => { const f = e.target.files?.[0]; if (f) handleDocumentUpload(f); }}
                                         className="hidden"

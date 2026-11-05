@@ -50,8 +50,7 @@ class DocumentController extends Controller
             });
         }
 
-        $documents = $query->orderBy('publication_date', 'desc')
-            ->orderBy('created_at', 'desc')
+        $documents = $query->orderByExpedition()
             ->paginate($request->integer('per_page', 15));
 
         return response()->json($documents);
@@ -82,7 +81,7 @@ class DocumentController extends Controller
             });
         }
 
-        $documents = $query->orderBy('created_at', 'desc')
+        $documents = $query->orderByExpedition()
             ->paginate($request->integer('per_page', 20));
 
         return response()->json($documents);
@@ -155,12 +154,16 @@ class DocumentController extends Controller
         $validated = $request->validate([
             'title' => ['sometimes', 'required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'file' => ['nullable', 'file', 'mimes:pdf,docx,xlsx', 'max:20480'],
+            'file' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx', 'max:102400'],
             'norm_type' => ['nullable', 'string', 'max:100'],
             'expedition_date' => ['nullable', 'date'],
             'publication_date' => ['nullable', 'date'],
             'validity' => ['nullable', 'in:vigente,derogada,modificada'],
             'page_id' => ['nullable', 'exists:pages,id'],
+        ], [
+            'file.uploaded' => 'El servidor rechazó el archivo: supera el tamaño máximo de subida configurado en PHP (upload_max_filesize / post_max_size).',
+            'file.mimes' => 'El formato debe ser PDF, DOC, DOCX, XLS o XLSX.',
+            'file.max' => 'El archivo no debe superar los 100 MB.',
         ]);
 
         $oldValues = $document->only(['title', 'norm_type', 'validity', 'file_path']);
