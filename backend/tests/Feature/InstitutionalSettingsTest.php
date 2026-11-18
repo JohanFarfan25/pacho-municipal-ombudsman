@@ -57,7 +57,7 @@ class InstitutionalSettingsTest extends TestCase
      */
     public function test_migration_creates_base_settings(): void
     {
-        $this->assertSame(32, InstitutionalSetting::count());
+        $this->assertSame(36, InstitutionalSetting::count());
         $this->assertSame('899.999.314-1', InstitutionalSetting::get('entity_nit'));
         $this->assertSame('quejas.denuncias@personeria-pacho.gov.co', InstitutionalSetting::get('email_contact'));
         $this->assertNull(InstitutionalSetting::get('x_url'));
@@ -130,7 +130,7 @@ class InstitutionalSettingsTest extends TestCase
             ->putJson('/api/admin/settings', ['settings' => ['clave_inventada' => 'x']])
             ->assertStatus(422)->assertJsonValidationErrors('settings');
 
-        $this->assertSame(32, InstitutionalSetting::count());
+        $this->assertSame(36, InstitutionalSetting::count());
     }
 
     /**

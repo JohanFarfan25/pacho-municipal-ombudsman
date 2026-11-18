@@ -57,7 +57,7 @@ const FALLBACK: TransparencyData = {
         id: -1,
         content_type: 'text',
         order: 1,
-        payload: { body: 'Toda persona tiene derecho a solicitar y recibir información de entidades públicas. Si la información que busca no está disponible aquí, puede radicar una <a href="/pqrsd">solicitud de información (PQRSD)</a> o escribir a <strong>{{correo_contacto}}</strong>. Los tiempos de respuesta son de máximo <strong>10 días hábiles</strong> según el Art. 14 de la Ley 1755 de 2015.' },
+        payload: { body: 'Toda persona tiene derecho a solicitar y recibir información de entidades públicas. Si la información que busca no está disponible aquí, puede radicar una <a href="/pqrsd">solicitud de información (PQRSD)</a> o escribir a <strong>{{correo_contacto}}</strong>. Los tiempos de respuesta son de máximo <strong>15 días hábiles</strong> según el Art. 14 de la Ley 1755 de 2015.' },
       }],
     },
     {

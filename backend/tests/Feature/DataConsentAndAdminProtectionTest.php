@@ -82,7 +82,34 @@ class DataConsentAndAdminProtectionTest extends TestCase
 
         $pqrsd = Pqrsd::first();
         $this->assertNotNull($pqrsd->data_consent_at);
-        $response->assertJsonPath('constancia.data_consent_at', $pqrsd->data_consent_at->format('Y-m-d H:i:s'));
+        // La constancia expresa las fechas en hora legal de Colombia, no en UTC.
+        $local = fn ($date) => $date->copy()->timezone('America/Bogota')->format('Y-m-d H:i:s');
+        $response->assertJsonPath('constancia.data_consent_at', $local($pqrsd->data_consent_at));
+        $response->assertJsonPath('constancia.filing_date', $local($pqrsd->created_at));
+    }
+
+    public function test_public_query_returns_dates_in_colombian_time(): void
+    {
+        $filing = $this->postJson('/api/public/pqrsd', $this->anonymousPayload(['data_consent' => '1']))
+            ->assertStatus(201)
+            ->json('constancia');
+
+        $pqrsd = Pqrsd::first();
+        $this->postJson('/api/public/pqrsd/query', [
+            'filing_number' => $filing['filing_number'],
+            'security_hash' => $filing['security_hash'],
+        ])->assertStatus(200)
+            ->assertJsonPath('filing_date', $pqrsd->created_at->copy()->timezone('America/Bogota')->format('Y-m-d H:i:s'));
+    }
+
+    public function test_validation_and_login_throttle_messages_are_in_spanish(): void
+    {
+        $this->assertSame('es', app()->getLocale());
+        $this->assertStringStartsWith('Demasiados intentos de inicio de sesión', __('auth.throttle', ['seconds' => 30]));
+        $this->assertSame(
+            'El campo correo electrónico debe ser un correo electrónico válido.',
+            validator(['email' => 'no-es-correo'], ['email' => 'email'])->errors()->first('email')
+        );
     }
 
     public function test_admin_role_is_flagged_as_protected(): void

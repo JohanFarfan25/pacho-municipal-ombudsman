@@ -6,6 +6,7 @@ import { Pagination } from '../../components/common/Pagination';
 import { useAuth } from '../../context/AuthContext';
 import { Inbox, Paperclip, Clock, X } from 'lucide-react';
 import type { ApiError } from '../../utils/apiError';
+import { PQRSD_TYPE_LABELS, labelOf } from '../../utils/pqrsdLabels';
 
 interface Pqrsd {
     id: number;
@@ -314,7 +315,7 @@ const AdminPqrsdPage: React.FC = () => {
                                         {pqrsds.map(p => (
                                             <tr key={p.id} className="hover:bg-paper-alt transition-colors">
                                                 <td className="py-3 px-4 font-mono text-xs text-pacho-green font-bold">{p.filing_number}</td>
-                                                <td className="py-3 px-4 capitalize">{p.pqrsd_type}</td>
+                                                <td className="py-3 px-4">{labelOf(PQRSD_TYPE_LABELS, p.pqrsd_type)}</td>
                                                 <td className="py-3 px-4">{p.applicant_full_name || 'Anónimo'}</td>
                                                 <td className="py-3 px-4 max-w-xs truncate text-pacho-navy/70">{p.subject}</td>
                                                 <td className="py-3 px-4">
@@ -376,7 +377,7 @@ const AdminPqrsdPage: React.FC = () => {
                                         </div>
                                         <div>
                                             <p className="text-sm font-medium text-pacho-navy/80 mb-1">Tipo</p>
-                                            <p className="text-sm text-pacho-navy/70 capitalize">{selected.pqrsd_type}</p>
+                                            <p className="text-sm text-pacho-navy/70">{labelOf(PQRSD_TYPE_LABELS, selected.pqrsd_type)}</p>
                                         </div>
                                     </div>
                                     <div>

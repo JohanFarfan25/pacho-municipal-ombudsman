@@ -36,14 +36,14 @@ class PqrsdController extends Controller
             'constancia' => [
                 'filing_number' => $pqrsd->filing_number,
                 'security_hash' => $pqrsd->security_hash,
-                'filing_date' => $pqrsd->created_at->format('Y-m-d H:i:s'),
+                'filing_date' => self::localDateTime($pqrsd->created_at),
                 'pqrsd_type' => $pqrsd->pqrsd_type,
                 'subject' => $pqrsd->subject,
                 'applicant_name' => $pqrsd->applicant_full_name,
                 'applicant_type' => $pqrsd->applicant_type,
                 'status' => $pqrsd->status,
                 'legal_response_terms' => $terms['term'],
-                'data_consent_at' => $pqrsd->data_consent_at?->format('Y-m-d H:i:s'),
+                'data_consent_at' => self::localDateTime($pqrsd->data_consent_at),
             ],
         ], 201);
     }
@@ -92,9 +92,9 @@ class PqrsdController extends Controller
             'pqrsd_type' => $pqrsd->pqrsd_type,
             'status' => $pqrsd->status,
             'subject' => $pqrsd->subject,
-            'filing_date' => $pqrsd->created_at->format('Y-m-d H:i:s'),
+            'filing_date' => self::localDateTime($pqrsd->created_at),
             'legal_terms' => $terms['term'],
-            'responded_at' => $pqrsd->responded_at?->format('Y-m-d H:i:s'),
+            'responded_at' => self::localDateTime($pqrsd->responded_at),
             'response_notes' => $pqrsd->response_notes,
         ]);
     }
@@ -224,5 +224,17 @@ class PqrsdController extends Controller
         return response()->json([
             'message' => 'Registro de PQRSD archivado lógicamente.',
         ]);
+    }
+
+    /**
+     * Fecha y hora en la zona horaria legal de Colombia (app.local_timezone),
+     * formato "Y-m-d H:i:s". La base de datos guarda en UTC; la constancia y
+     * la consulta ciudadana deben mostrar la hora local de radicación.
+     */
+    private static function localDateTime(?\DateTimeInterface $date): ?string
+    {
+        return $date
+            ? \Illuminate\Support\Carbon::instance($date)->timezone(config('app.local_timezone'))->format('Y-m-d H:i:s')
+            : null;
     }
 }

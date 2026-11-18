@@ -38,7 +38,7 @@ class SeederIdempotencyTest extends TestCase
         $this->assertSame(18, Role::findByName('Editor', 'web')->permissions()->count());
         $this->assertSame(1, User::count());
         $this->assertTrue(User::where('email', 'admin@personeria-pacho.gov.co')->sole()->hasRole('Administrador'));
-        $this->assertSame(32, InstitutionalSetting::count());
+        $this->assertSame(36, InstitutionalSetting::count());
 
         $this->assertEqualsCanonicalizing(self::REQUIRED_PAGES, Page::pluck('slug')->all());
         $this->assertSame(9, Section::count());

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { apiClient } from '../../api/client';
 import { Search, AlertCircle, CheckCircle2 } from 'lucide-react';
 import type { ApiError } from '../../utils/apiError';
+import { PQRSD_TYPE_LABELS, formatLocalDateTime, labelOf } from '../../utils/pqrsdLabels';
 import { PageHero } from '../../components/common/PageHero';
 
 
@@ -216,12 +217,12 @@ export const PqrsdStatusPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div className="p-3 bg-paper-alt rounded-md">
               <span className="text-pacho-navy/50 font-medium block">Fecha de Radicación:</span>
-              <span className="font-semibold text-pacho-navy text-sm">{result.filing_date}</span>
+              <span className="font-semibold text-pacho-navy text-sm">{formatLocalDateTime(result.filing_date)}</span>
             </div>
 
             <div className="p-3 bg-paper-alt rounded-md">
               <span className="text-pacho-navy/50 font-medium block">Tipo de Trámite:</span>
-              <span className="font-semibold text-pacho-green text-sm">{result.pqrsd_type}</span>
+              <span className="font-semibold text-pacho-green text-sm">{labelOf(PQRSD_TYPE_LABELS, result.pqrsd_type)}</span>
             </div>
           </div>
 
@@ -242,7 +243,7 @@ export const PqrsdStatusPage: React.FC = () => {
               </p>
               {result.responded_at && (
                 <span className="text-[11px] text-pacho-navy/50 block">
-                  Fecha de expedición de respuesta: {result.responded_at}
+                  Fecha de expedición de respuesta: {formatLocalDateTime(result.responded_at)}
                 </span>
               )}
             </div>

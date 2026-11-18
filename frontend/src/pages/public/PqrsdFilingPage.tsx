@@ -10,6 +10,7 @@ import {
   Check,
 } from 'lucide-react';
 import type { ApiError } from '../../utils/apiError';
+import { APPLICANT_TYPE_LABELS, PQRSD_STATUS_LABELS, PQRSD_TYPE_LABELS, formatLocalDateTime, labelOf } from '../../utils/pqrsdLabels';
 import { PageHero } from '../../components/common/PageHero';
 
 
@@ -253,28 +254,28 @@ export const PqrsdFilingPage: React.FC = () => {
               <div className="p-3 bg-paper-alt rounded-md">
                 <span className="text-pacho-navy/60 font-medium block">Fecha y hora de radicación:</span>
                 <span className="font-semibold text-pacho-navy text-sm">
-                  {receipt.filing_date}
+                  {formatLocalDateTime(receipt.filing_date)}
                 </span>
               </div>
 
               <div className="p-3 bg-paper-alt rounded-md">
                 <span className="text-pacho-navy/60 font-medium block">Tipo de trámite:</span>
                 <span className="font-semibold text-pacho-green text-sm">
-                  {receipt.pqrsd_type}
+                  {labelOf(PQRSD_TYPE_LABELS, receipt.pqrsd_type)}
                 </span>
               </div>
 
               <div className="p-3 bg-paper-alt rounded-md">
                 <span className="text-pacho-navy/60 font-medium block">Solicitante:</span>
                 <span className="font-semibold text-pacho-navy text-sm">
-                  {receipt.applicant_name} ({receipt.applicant_type})
+                  {receipt.applicant_name} ({labelOf(APPLICANT_TYPE_LABELS, receipt.applicant_type)})
                 </span>
               </div>
 
               <div className="p-3 bg-paper-alt rounded-md">
                 <span className="text-pacho-navy/60 font-medium block">Estado inicial:</span>
                 <span className="font-semibold text-pacho-blue text-sm">
-                  {receipt.status}
+                  {labelOf(PQRSD_STATUS_LABELS, receipt.status)}
                 </span>
               </div>
 
@@ -282,7 +283,7 @@ export const PqrsdFilingPage: React.FC = () => {
                 <div className="p-3 bg-paper-alt rounded-md sm:col-span-2">
                   <span className="text-pacho-navy/60 font-medium block">Autorización de tratamiento de datos:</span>
                   <span className="font-semibold text-pacho-navy text-sm">
-                    {receipt.data_consent_at}
+                    {formatLocalDateTime(receipt.data_consent_at)}
                   </span>
                 </div>
               )}
